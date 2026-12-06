@@ -1,8 +1,8 @@
 // 1. Paste your Supabase details here (Supabase: Project Settings, API).
 //    The anon key is safe to publish because every table is locked and
 //    every action is checked on the server.
-const SUPABASE_URL = 'https://qmptozlmcpocwfmtxjio.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtcHRvemxtY3BvY3dmbXR4amlvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA5ODM5MTksImV4cCI6MjEwNjU1OTkxOX0.5cDPL8znSGtI7aggXG5GuPj4MBy1vQGWLsQrnqK6jpU';
+const SUPABASE_URL = 'PASTE-YOUR-PROJECT-URL';
+const SUPABASE_KEY = 'PASTE-YOUR-ANON-KEY';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 function getPw() { return sessionStorage.getItem('pw') || ''; }
@@ -67,7 +67,7 @@ async function adminSignOut() {
 async function buildNav(rank) {
   if (rank == null) rank = await getRank();
   const links = [['home.html', 'Home'], ['train.html', 'Train'], ['board.html', 'Message Board'], ['power.html', 'Power']];
-  if (rank >= 2) { links.push(['admin.html', 'Manage']); links.push(['storms.html', 'Storm Attendance']); links.push(['log.html', 'Action Log']); }
+  if (rank >= 2) { links.push(['admin.html', 'Manage']); links.push(['storms.html', 'Storm Attendance']); links.push(['svs.html', 'SVS Scores']); links.push(['log.html', 'Action Log']); }
   document.getElementById('nav').innerHTML =
     '<div class="navleft"><a class="brand" href="home.html"><img src="logo.png" alt="LoWx" onerror="this.style.display=\'none\'"></a>' +
     '<div class="links">' + links.map(l => '<a href="' + l[0] + '">' + l[1] + '</a>').join('') + '</div></div>' +

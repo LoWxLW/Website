@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>LoWx SVS Scores</title>
+ <link rel="stylesheet" href="style.css">
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="app.js"></script>
+</head>
+<body class="locked">
+<nav id="nav"></nav>
+<main>
+ <h2>SVS daily scores</h2>
+
+ <div class="card">
+  <button onclick="shift(-7)">&laquo; Previous week</button>
+  <input type="date" id="wk" onchange="load()">
+  <button onclick="shift(7)">Next week &raquo;</button>
+  <p id="weeklabel"></p>
+ </div>
+
+ <h3>Enter scores</h3>
+ <div class="card">
+  <select id="who" class="members" onchange="fillInputs()"></select>
+  <div id="inputs" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"></div>
+  <button onclick="save()">Save scores</button>
+  <p><small>Fill in any days you have. Blank days are left as they are, and saving a day again replaces its score.</small></p>
+ </div>
+
+ <h3>This week</h3>
+ <div style="overflow-x:auto">
+  <table>
+   <thead><tr><th>Name</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th><th></th></tr></thead>
+   <tbody id="rows"></tbody>
+  </table>
+ </div>
+</main>
+<script>
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+let week = '';
+let data = [];
+
+function pad(n) { return String(n).padStart(2, '0'); }
+function fmt(dt) { return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
+function mondayOf(s) {
+ const [y, m, d] = s.split('-').map(Number);
+ const dt = new Date(y, m - 1, d);
+ dt.setDate(dt.getDate() - ((dt.getDay() + 6) % 7));
+ return fmt(dt);
+}
+function shift(days) {
+ const [y, m, d] = (week || mondayOf(today())).split('-').map(Number);
+ document.getElementById('wk').value = fmt(new Date(y, m - 1, d + days));
+ load();
+}
+
+function draw() {
+ const byName = {};
+ data.forEach(r => { (byName[r.member_name] = byName[r.member_name] || Array(7).fill(null))[r.day_no - 1] = r.score; });
+ const names = Object.keys(byName).sort((a, b) => a.localeCompare(b));
+ document.getElementById('rows').innerHTML = names.map(n =>
+  '<tr><td>' + esc(n) + '</td>' + byName[n].map(s =>
+   s == null ? '<td style="color:#6b7787">N/A</td>' : '<td>' + esc(Number(s).toLocaleString()) + '</td>').join('') +
+  '<td><button class="rm" data-name="' + esc(n) + '">Remove</button></td></tr>').join('')
+  || '<tr><td colspan="9">No scores entered for this week yet.</td></tr>';
+ document.querySelectorAll('button.rm').forEach(b => b.onclick = () => removeRow(b.dataset.name));
+}
+
+function fillInputs() {
+ const who = document.getElementById('who').value;
+ for (let i = 1; i <= 7; i++) {
+  const row = data.find(r => r.member_name === who && r.day_no === i);
+  document.getElementById('d' + i).value = who && row ? row.score : '';
+ }
+}
+
+async function load() {
+ week = mondayOf(document.getElementById('wk').value || today());
+ document.getElementById('wk').value = week;
+ document.getElementById('weeklabel').textContent = 'Week starting Monday ' + week;
+ data = await call('read_svs', { wk: week });
+ draw();
+ fillInputs();
+}
+
+async function save() {
+ const who = document.getElementById('who').value;
+ if (!who) { alert('Choose a name.'); return; }
+ const scores = {};
+ for (let i = 1; i <= 7; i++) {
+  const v = document.getElementById('d' + i).value.trim();
+  if (v === '') continue;
+  if (isNaN(Number(v)) || Number(v) < 0) { alert('Scores must be numbers, like 1250000.'); return; }
+  scores[i] = v;
+ }
+ if (!Object.keys(scores).length) { alert('Enter at least one score.'); return; }
+ await call('save_svs', { wk: week, who, scores });
+ await load();
+}
+
+async function removeRow(name) {
+ if (!confirm('Remove all of ' + name + "'s scores for this week?")) return;
+ await call('remove_svs_row', { wk: week, who: name });
+ await load();
+}
+
+(async () => {
+ const rank = await requireLogin(2);
+ if (!rank) return;
+ await buildNav(rank);
+ document.getElementById('inputs').innerHTML = DAYS.map((d, i) =>
+  '<label style="font-size:13px">' + d + '<br><input id="d' + (i + 1) + '" inputmode="decimal" style="width:100px"></label>').join('');
+ await fillMemberSelects();
+ document.getElementById('wk').value = today();
+ await load();
+})();
+</script>
+</body>
+</html>
