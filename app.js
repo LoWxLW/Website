@@ -1,10 +1,17 @@
-// 1. Paste your Supabase details here (Supabase: Project Settings, API).
-//    The anon key is safe to publish because every table is locked and
-//    every action is checked on the server.
-const SUPABASE_URL = "https://qmptozlmcpocwfmtxjio.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtcHRvemxtY3BvY3dmbXR4amlvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA5ODM5MTksImV4cCI6MjEwNjU1OTkxOX0.5cDPL8znSGtI7aggXG5GuPj4MBy1vQGWLsQrnqK6jpU";
-
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// Your Supabase details live in config.js, so updating this file never wipes them.
+const SUPABASE_URL = (window.LOWX_CONFIG || {}).url || '';
+const SUPABASE_KEY = (window.LOWX_CONFIG || {}).key || '';
+let sb = null;
+let configError = '';
+try {
+  if (!SUPABASE_URL || !SUPABASE_KEY || SUPABASE_URL.includes('PASTE') || SUPABASE_KEY.includes('PASTE')) {
+    configError = 'The site is not connected to Supabase yet. Open config.js and paste in your project URL and anon key.';
+  } else {
+    sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  }
+} catch (e) {
+  configError = 'Could not connect to Supabase. Check the project URL and anon key in config.js.';
+}
 
 function getPw() { return sessionStorage.getItem('pw') || ''; }
 
@@ -19,8 +26,11 @@ function esc(s) {
 
 // 0 = not allowed, 1 = member, 2 = R4, 3 = R5
 async function getRank() {
-  const { data, error } = await sb.rpc('login', { pw: getPw() });
-  return error || data == null ? 0 : data;
+  if (!sb) return 0;
+  try {
+    const { data, error } = await sb.rpc('login', { pw: getPw() });
+    return error || data == null ? 0 : data;
+  } catch (e) { return 0; }
 }
 
 function showGate(title, text) {
@@ -33,6 +43,7 @@ function showGate(title, text) {
 // Keeps the page hidden until the server confirms the password.
 async function requireLogin(minRank) {
   document.body.classList.add('locked');
+  if (configError) { showGate('Site not connected', esc(configError)); return 0; }
   const rank = await getRank();
   const need = minRank || 1;
   if (rank < need) {
@@ -48,19 +59,23 @@ async function requireLogin(minRank) {
 
 // Calls a server function and adds the shared password automatically.
 async function call(fn, args) {
+  if (!sb) { alert(configError); throw new Error(configError); }
   const { data, error } = await sb.rpc(fn, Object.assign({ pw: getPw() }, args || {}));
   if (error) { alert('Not allowed, or something went wrong.'); throw error; }
   return data;
 }
 
+// Returns '' when signed in, otherwise a message to show.
 async function adminSignIn(username, password) {
+  if (!sb) return configError;
   const email = username.toLowerCase().replace(/[^a-z0-9]/g, '') + '@lowx.local';
   const { error } = await sb.auth.signInWithPassword({ email, password });
-  return !error;
+  if (!error) return '';
+  return /invalid login/i.test(error.message) ? 'Wrong username or password.' : 'Sign-in problem: ' + error.message;
 }
 
 async function adminSignOut() {
-  await sb.auth.signOut();
+  if (sb) await sb.auth.signOut();
   sessionStorage.removeItem('pw');
   location.href = 'index.html';
 }

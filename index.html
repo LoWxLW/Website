@@ -6,6 +6,7 @@
  <title>LoWx</title>
  <link rel="stylesheet" href="style.css">
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="config.js"></script>
  <script src="app.js"></script>
 </head>
 <body>
@@ -24,10 +25,15 @@
 </main>
 <script>
 async function enter() {
- sessionStorage.setItem('pw', document.getElementById('pw').value);
- const rank = await getRank();
- if (rank >= 1) { location.href = 'home.html'; }
- else { sessionStorage.removeItem('pw'); document.getElementById('msg').textContent = 'Wrong password.'; }
+ const msg = document.getElementById('msg');
+ if (configError) { msg.textContent = configError; return; }
+ const pw = document.getElementById('pw').value;
+ let result;
+ try { result = await sb.rpc('login', { pw }); }
+ catch (e) { msg.textContent = 'Could not reach the server. Check your connection and config.js.'; return; }
+ if (result.error) { msg.textContent = 'Server problem: ' + result.error.message; return; }
+ if (result.data >= 1) { sessionStorage.setItem('pw', pw); location.href = 'home.html'; }
+ else { msg.textContent = 'Wrong password.'; }
 }
 document.getElementById('pw').addEventListener('keydown', e => { if (e.key === 'Enter') enter(); });
 </script>
