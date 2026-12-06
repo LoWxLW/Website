@@ -6,6 +6,7 @@
  <title>LoWx Admin Login</title>
  <link rel="stylesheet" href="style.css">
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="config.js"></script>
  <script src="app.js"></script>
 </head>
 <body>
@@ -26,8 +27,11 @@
 </main>
 <script>
 async function go() {
- const ok = await adminSignIn(document.getElementById('user').value, document.getElementById('pass').value);
- if (!ok) { document.getElementById('msg').textContent = 'Wrong username or password.'; return; }
+ const msg = document.getElementById('msg');
+ const err = await adminSignIn(document.getElementById('user').value, document.getElementById('pass').value);
+ if (err) { msg.textContent = err; return; }
+ const rank = await getRank();
+ if (rank < 2) { msg.textContent = 'Signed in, but this account is not marked as an R4 or R5 yet. Run STEP-2 in Supabase.'; return; }
  location.href = 'home.html';
 }
 document.getElementById('pass').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
