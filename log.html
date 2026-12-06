@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>LoWx Action Log</title>
+ <link rel="stylesheet" href="style.css">
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="app.js"></script>
+</head>
+<body class="locked">
+<nav id="nav"></nav>
+<main>
+ <h2>Action log</h2>
+ <p>The latest 300 updates made by R4 and R5 leaders, newest first.</p>
+ <div style="overflow-x:auto">
+  <table>
+   <thead><tr><th>When</th><th>Who</th><th>Rank</th><th>Action</th><th>Details</th></tr></thead>
+   <tbody id="rows"></tbody>
+  </table>
+ </div>
+</main>
+<script>
+(async () => {
+ const rank = await requireLogin(2);
+ if (!rank) return;
+ await buildNav(rank);
+ const list = await call('read_log');
+ document.getElementById('rows').innerHTML = list.map(l =>
+  '<tr><td>' + esc(new Date(l.created_at).toLocaleString()) + '</td><td>' + esc(l.actor) + '</td><td>' +
+  esc(String(l.actor_tier).toUpperCase()) + '</td><td>' + esc(l.action) + '</td><td>' + esc(l.details) + '</td></tr>'
+ ).join('') || '<tr><td colspan="5">Nothing logged yet.</td></tr>';
+})();
+</script>
+</body>
+</html>

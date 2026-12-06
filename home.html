@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>LoWx Home</title>
+ <link rel="stylesheet" href="style.css">
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="app.js"></script>
+</head>
+<body class="locked">
+<nav id="nav"></nav>
+<main>
+ <h2>Announcements</h2>
+ <div id="ann"></div>
+ <button id="more" style="display:none" onclick="showAll()">Show older announcements</button>
+
+ <h2>Today's Train</h2>
+ <div id="train" class="card"></div>
+
+ <div id="frozenbox" style="display:none">
+  <h2>Frozen out next week (R4 and R5 only)</h2>
+  <div id="frozen" class="card"></div>
+ </div>
+
+ <h2>Upcoming Events</h2>
+ <div id="events"></div>
+</main>
+<script>
+let all = [];
+function card(a) {
+ return '<div class="card"><b>' + esc(a.title) + '</b><br>' + esc(a.body) + '<br><small>' +
+  new Date(a.created_at).toLocaleDateString() + (a.end_date ? ' · ends ' + esc(a.end_date) : '') + '</small></div>';
+}
+function showAll() {
+ document.getElementById('ann').innerHTML = all.map(card).join('');
+ document.getElementById('more').style.display = 'none';
+}
+
+(async () => {
+ const rank = await requireLogin(1);
+ if (!rank) return;
+ await buildNav(rank);
+
+ const home = await call('read_home');
+ all = home.announcements;
+ document.getElementById('ann').innerHTML = all.slice(0, 5).map(card).join('') || '<p>No announcements.</p>';
+ if (all.length > 5) document.getElementById('more').style.display = 'inline-block';
+ document.getElementById('events').innerHTML = home.events.map(e =>
+  '<div class="card"><b>' + esc(e.title) + '</b><br>' + esc(e.details) + '<br><small>' +
+  new Date(e.starts_at).toLocaleString() + '</small></div>').join('') || '<p>No events.</p>';
+
+ const t = await call('read_train', { d: today() });
+ document.getElementById('train').innerHTML = t
+  ? 'Train 1 conductor: <b>' + esc(t.conductor1) + '</b><br>Train 2 conductor: <b>' + esc(t.conductor2) +
+    '</b><br>VIP 1: <b>' + esc(t.vip1) + '</b><br>VIP 2: <b>' + esc(t.vip2) + '</b>'
+  : 'No train lineup set for today yet.';
+
+ if (rank >= 2) {
+  const fr = await call('read_frozen');
+  document.getElementById('frozenbox').style.display = 'block';
+  document.getElementById('frozen').innerHTML = fr.map(f =>
+   esc(f.member_name) + ' (' + esc(f.storm) + ', ' + f.streak + ' weeks missed)').join('<br>') || 'Nobody is frozen out.';
+ }
+})();
+</script>
+</body>
+</html>

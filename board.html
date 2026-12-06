@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>LoWx Message Board</title>
+ <link rel="stylesheet" href="style.css">
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="app.js"></script>
+</head>
+<body class="locked">
+<nav id="nav"></nav>
+<main>
+ <h2>Message Board</h2>
+ <div class="card">
+  <select id="who" class="members"></select><br>
+  <textarea id="msg" rows="3" style="width:100%" placeholder="Write a message"></textarea><br>
+  <button onclick="post()">Post</button>
+ </div>
+ <div id="list"></div>
+</main>
+<script>
+async function load() {
+ const list = await call('read_messages');
+ document.getElementById('list').innerHTML = list.map(m =>
+  '<div class="card"><b>' + esc(m.name) + '</b> <small>' + new Date(m.created_at).toLocaleString() + '</small><br>' + esc(m.body) + '</div>'
+ ).join('') || '<p>No messages yet.</p>';
+}
+async function post() {
+ const who = document.getElementById('who').value;
+ const msg = document.getElementById('msg').value.trim();
+ if (!who || !msg) { alert('Choose your name and write a message.'); return; }
+ await call('post_message', { who, msg });
+ document.getElementById('msg').value = '';
+ load();
+}
+(async () => {
+ const rank = await requireLogin(1);
+ if (!rank) return;
+ await buildNav(rank);
+ await fillMemberSelects();
+ await load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>LoWx Admin Login</title>
+ <link rel="stylesheet" href="style.css">
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="app.js"></script>
+</head>
+<body>
+<nav id="nav">
+ <div class="navleft"><a class="brand" href="index.html"><img src="logo.png" alt="LoWx" onerror="this.style.display='none'"></a></div>
+ <a class="adminlink" href="admin-login.html">Admin Login</a>
+</nav>
+<main>
+ <div class="card">
+  <h2>Admin Login</h2>
+  <p>For R4 and R5 leaders. Sign in with your in-game name and your own password.</p>
+  <input id="user" placeholder="In-game name" autocomplete="username"><br>
+  <input id="pass" type="password" placeholder="Password" autocomplete="current-password"><br>
+  <button onclick="go()">Sign in</button>
+  <button onclick="adminSignOut()">Sign out</button>
+  <p id="msg"></p>
+ </div>
+</main>
+<script>
+async function go() {
+ const ok = await adminSignIn(document.getElementById('user').value, document.getElementById('pass').value);
+ if (!ok) { document.getElementById('msg').textContent = 'Wrong username or password.'; return; }
+ location.href = 'home.html';
+}
+document.getElementById('pass').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+</script>
+</body>
+</html>

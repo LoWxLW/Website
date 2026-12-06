@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+body { font-family: Arial, sans-serif; background: #12161c; color: #e8e8e8; margin: 0; line-height: 1.45; }
+
+nav#nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: #1d2530; padding: 12px 20px; }
+nav .navleft { display: flex; align-items: center; flex-wrap: wrap; }
+nav .brand { display: flex; align-items: center; margin-right: 24px; }
+nav .brand img { height: 36px; width: auto; }
+nav .links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+nav .links a { color: #e8e8e8; text-decoration: none; }
+nav .links a:hover { color: #f0b429; }
+nav a.adminlink { color: #f0b429; text-decoration: none; font-weight: bold; }
+
+main { max-width: 800px; margin: 24px auto; padding: 0 16px; }
+main a { color: #f0b429; }
+
+input, select, textarea, button { padding: 8px; margin: 4px 0; border-radius: 4px; border: 1px solid #44505f; background: #232c38; color: #e8e8e8; font-size: 15px; max-width: 100%; }
+button { background: #f0b429; border-color: #f0b429; color: #12161c; font-weight: bold; cursor: pointer; }
+button:hover { background: #f5c451; }
+
+.card { background: #1d2530; padding: 14px; border-radius: 8px; margin-bottom: 12px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px; border-bottom: 1px solid #2c3746; }
+
+/* Pages stay hidden until the server confirms the password */
+body.locked main, body.locked nav { visibility: hidden; }
+
+/* Message shown instead of a blank page */
+#gate { max-width: 480px; margin: 80px auto; padding: 24px; text-align: center; background: #1d2530; border-radius: 8px; }
+#gate h2 { margin-top: 0; }
+#gate a.btn { display: inline-block; margin-top: 12px; padding: 10px 18px; border-radius: 4px; background: #f0b429; color: #12161c; font-weight: bold; text-decoration: none; }

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>LoWx Power</title>
+ <link rel="stylesheet" href="style.css">
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+ <script src="app.js"></script>
+</head>
+<body class="locked">
+<nav id="nav"></nav>
+<main>
+ <h2>Submit your power</h2>
+ <div class="card">
+  <select id="who" class="members"></select><br>
+  <select id="t1type"><option>Tank</option><option>Air</option><option>Missile</option></select>
+  <input id="t1" placeholder="T1 power, e.g. 65.65"><br>
+  <select id="t2type"><option>Tank</option><option>Air</option><option>Missile</option></select>
+  <input id="t2" placeholder="T2 power"><br>
+  <select id="t3type"><option>Tank</option><option>Air</option><option>Missile</option></select>
+  <input id="t3" placeholder="T3 power"><br>
+  <select id="t4type"><option value="">T4 (optional)</option><option>Tank</option><option>Air</option><option>Missile</option></select>
+  <input id="t4" placeholder="T4 power (optional)"><br>
+  <input id="thp" placeholder="Total Hero Power, e.g. 203.2"><br>
+  <button onclick="submitPower()">Submit</button>
+ </div>
+
+ <h2>Alliance power</h2>
+ <table>
+  <thead><tr><th>Member</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>THP</th></tr></thead>
+  <tbody id="rows"></tbody>
+ </table>
+
+ <div id="graphbox" class="card" style="display:none">
+  <h3 id="graphtitle"></h3>
+  <canvas id="graph" height="140"></canvas>
+ </div>
+</main>
+<script>
+let chart = null;
+const colours = { thp: '#f0b429', t1: '#4fc3f7', t2: '#81c784', t3: '#ba68c8', t4: '#ff8a65' };
+
+async function loadTable() {
+ const list = await call('read_power');
+ document.getElementById('rows').innerHTML = list.map(r =>
+  '<tr><td><a href="#" class="who" data-name="' + esc(r.member_name) + '">' + esc(r.member_name) + '</a></td>' +
+  '<td>' + esc(r.t1_type) + ' ' + esc(r.t1_power) + '</td>' +
+  '<td>' + esc(r.t2_type) + ' ' + esc(r.t2_power) + '</td>' +
+  '<td>' + esc(r.t3_type) + ' ' + esc(r.t3_power) + '</td>' +
+  '<td>' + (r.t4_power != null ? esc(r.t4_type) + ' ' + esc(r.t4_power) : '') + '</td>' +
+  '<td>' + esc(r.thp) + '</td></tr>').join('');
+ document.querySelectorAll('a.who').forEach(a => a.onclick = e => { e.preventDefault(); showGrowth(a.dataset.name); });
+}
+
+async function showGrowth(name) {
+ const h = await call('read_power_history', { who: name });
+ const labels = h.map(r => new Date(r.created_at).toLocaleDateString());
+ const line = (label, key, colour) => ({ label, data: h.map(r => r[key]), borderColor: colour, backgroundColor: colour, tension: 0.2, spanGaps: true });
+ const sets = [line('Total Hero Power', 'thp', colours.thp), line('T1', 't1_power', colours.t1), line('T2', 't2_power', colours.t2), line('T3', 't3_power', colours.t3)];
+ if (h.some(r => r.t4_power != null)) sets.push(line('T4', 't4_power', colours.t4));
+ document.getElementById('graphbox').style.display = 'block';
+ document.getElementById('graphtitle').textContent = name + ' growth';
+ if (chart) chart.destroy();
+ chart = new Chart(document.getElementById('graph'), {
+  type: 'line',
+  data: { labels, datasets: sets },
+  options: {
+   plugins: { legend: { labels: { color: '#e8e8e8' } } },
+   scales: { x: { ticks: { color: '#e8e8e8' } }, y: { ticks: { color: '#e8e8e8' } } }
+  }
+ });
+ document.getElementById('graphbox').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function submitPower() {
+ const v = id => document.getElementById(id).value.trim();
+ const p = {
+  member_name: v('who'),
+  t1_type: v('t1type'), t1_power: v('t1'),
+  t2_type: v('t2type'), t2_power: v('t2'),
+  t3_type: v('t3type'), t3_power: v('t3'),
+  t4_type: v('t4type'), t4_power: v('t4'),
+  thp: v('thp')
+ };
+ if (!p.member_name || !p.t1_power || !p.t2_power || !p.t3_power || !p.thp) { alert('Please fill in the name, T1 to T3 and Total Hero Power.'); return; }
+ if (['t1_power', 't2_power', 't3_power', 'thp'].some(k => isNaN(Number(p[k]))) || (p.t4_power && isNaN(Number(p.t4_power)))) { alert('Power must be a number, like 65.65.'); return; }
+ await call('submit_power', { p });
+ alert('Power submitted.');
+ loadTable();
+}
+
+(async () => {
+ const rank = await requireLogin(1);
+ if (!rank) return;
+ await buildNav(rank);
+ await fillMemberSelects();
+ await loadTable();
+})();
+</script>
+</body>
+</html>

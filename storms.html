@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>LoWx Storm Attendance</title>
+ <link rel="stylesheet" href="style.css">
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="app.js"></script>
+</head>
+<body class="locked">
+<nav id="nav"></nav>
+<main>
+ <h2>Storm attendance</h2>
+ <div class="card">
+  <select id="storm"><option>Desert Storm</option><option>Canyon Storm</option></select>
+  <input type="date" id="day"><br>
+  <select id="who" class="members"></select><br>
+  <input id="why" placeholder="Reason (optional)" style="width:100%"><br>
+  <button onclick="addAbsence()">Log absence</button>
+ </div>
+
+ <h3>Current streaks of consecutive missed weeks</h3>
+ <table>
+  <thead><tr><th>Storm</th><th>Member</th><th>Weeks missed in a row</th><th>Last missed</th></tr></thead>
+  <tbody id="streaks"></tbody>
+ </table>
+
+ <h3>All logged absences</h3>
+ <table>
+  <thead><tr><th>Storm</th><th>Date</th><th>Member</th><th>Reason</th><th></th></tr></thead>
+  <tbody id="entries"></tbody>
+ </table>
+</main>
+<script>
+async function load() {
+ const d = await call('read_absences');
+ document.getElementById('streaks').innerHTML = d.streaks.map(s =>
+  '<tr><td>' + esc(s.storm) + '</td><td>' + esc(s.member_name) + '</td><td>' + s.streak +
+  (s.streak >= 2 ? ' (frozen out next week)' : '') + '</td><td>' + esc(s.last_missed) + '</td></tr>'
+ ).join('') || '<tr><td colspan="4">No current streaks.</td></tr>';
+ document.getElementById('entries').innerHTML = d.entries.map(e =>
+  '<tr><td>' + esc(e.storm) + '</td><td>' + esc(e.event_date) + '</td><td>' + esc(e.member_name) + '</td><td>' +
+  esc(e.reason) + '</td><td><button onclick="removeAbsence(' + Number(e.id) + ')">Remove</button></td></tr>'
+ ).join('') || '<tr><td colspan="5">Nothing logged yet.</td></tr>';
+}
+async function addAbsence() {
+ const g = id => document.getElementById(id).value;
+ if (!g('day') || !g('who')) { alert('Choose a date and a member.'); return; }
+ await call('add_absence', { st: g('storm'), d: g('day'), who: g('who'), why: g('why') });
+ document.getElementById('why').value = '';
+ load();
+}
+async function removeAbsence(id) {
+ if (!confirm('Remove this entry?')) return;
+ await call('remove_absence', { rid: id });
+ load();
+}
+(async () => {
+ const rank = await requireLogin(2);
+ if (!rank) return;
+ await buildNav(rank);
+ await fillMemberSelects();
+ document.getElementById('day').value = today();
+ await load();
+})();
+</script>
+</body>
+</html>
