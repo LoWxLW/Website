@@ -110,3 +110,10 @@ async function fillMemberSelects() {
     sel.innerHTML = '<option value="">Choose a name</option>' + list.map(m => '<option>' + esc(m.name) + '</option>').join('');
   });
 }
+
+// Languages: loads i18n.js, which adds the language dropdown and the translations.
+(function () {
+  const s = document.createElement('script');
+  s.src = 'i18n.js';
+  document.head.appendChild(s);
+})();
