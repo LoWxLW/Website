@@ -1,4 +1,17 @@
 // Your Supabase details live in config.js, so updating this file never wipes them.
+// If a page forgot to load config.js, read the file directly.
+if (!window.LOWX_CONFIG) {
+  try {
+    const x = new XMLHttpRequest();
+    x.open('GET', 'config.js', false);
+    x.send();
+    if (x.status === 200) {
+      const u = x.responseText.match(/url:\s*['"]([^'"]*)['"]/);
+      const k = x.responseText.match(/key:\s*['"]([^'"]*)['"]/);
+      if (u && k) window.LOWX_CONFIG = { url: u[1], key: k[1] };
+    }
+  } catch (e) {}
+}
 const SUPABASE_URL = (window.LOWX_CONFIG || {}).url || '';
 const SUPABASE_KEY = (window.LOWX_CONFIG || {}).key || '';
 let sb = null;
