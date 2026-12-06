@@ -1,8 +1,9 @@
 // 1. Paste your Supabase details here (Supabase: Project Settings, API).
 //    The anon key is safe to publish because every table is locked and
 //    every action is checked on the server.
-const SUPABASE_URL = 'PASTE-YOUR-PROJECT-URL';
-const SUPABASE_KEY = 'PASTE-YOUR-ANON-KEY';
+const SUPABASE_URL = "https://qmptozlmcpocwfmtxjio.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtcHRvemxtY3BvY3dmbXR4amlvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA5ODM5MTksImV4cCI6MjEwNjU1OTkxOX0.5cDPL8znSGtI7aggXG5GuPj4MBy1vQGWLsQrnqK6jpU";
+
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 function getPw() { return sessionStorage.getItem('pw') || ''; }
