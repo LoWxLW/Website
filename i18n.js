@@ -1,8 +1,8 @@
-// LoWx site languages: English (default), Turkish, Swedish, French, Finnish.
+// LoWx site languages: English (default), Turkish, Swedish, French, Finnish, Simplified Chinese.
 // Adds a language dropdown to the navigation bar and translates the site's own wording.
 // Posts, announcements and names written by members are never changed.
 (function () {
-  const LANGS = { en: 'English', tr: 'Türkçe', sv: 'Svenska', fr: 'Français', fi: 'Suomi' };
+  const LANGS = { en: 'English', tr: 'Türkçe', sv: 'Svenska', fr: 'Français', fi: 'Suomi', zh: '简体中文' };
   const ORDER = ['tr', 'sv', 'fr', 'fi'];
 
   // [English, Turkish, Swedish, French, Finnish]
@@ -193,6 +193,174 @@
     [/^Deleted (.*) entry (\d+)$/, "$1 kaydı $2 silindi", "Tog bort $1-post $2", "A supprimé l'entrée $1 $2", "Poisti merkinnän $1 $2"]
   ];
 
+  // Simplified Chinese, keyed by the English wording.
+  const ZH = {
+      "Home": "首页",
+      "Train": "火车",
+      "Message Board": "留言板",
+      "Power": "战力",
+      "Manage": "管理",
+      "Storm Attendance": "风暴出勤",
+      "SVS Scores": "SVS积分",
+      "Action Log": "操作日志",
+      "Admin Login": "管理员登录",
+      "Enter the alliance password to continue.": "请输入联盟密码以继续。",
+      "Password": "密码",
+      "Enter": "进入",
+      "Wrong password.": "密码错误。",
+      "Please log in": "请登录",
+      "You must log in to view this page.": "您必须登录才能查看此页面。",
+      "Leaders only": "仅限管理层",
+      "This page is for R4 and R5 leaders. Sign in through Admin Login with your in-game name.": "此页面仅供R4和R5管理层使用。请通过“管理员登录”并使用您的游戏名称登录。",
+      "Go to login": "前往登录",
+      "R4 or R5 leader?": "R4或R5管理层？",
+      "Use Admin Login": "使用管理员登录",
+      "For R4 and R5 leaders. Sign in with your in-game name and your own password.": "供R4和R5管理层使用。请使用您的游戏名称和您自己的密码登录。",
+      "In-game name": "游戏名称",
+      "Sign in": "登录",
+      "Sign out": "退出登录",
+      "Wrong username or password.": "用户名或密码错误。",
+      "Not allowed, or something went wrong.": "无权限，或出现了错误。",
+      "Announcements": "公告",
+      "Show older announcements": "显示更早的公告",
+      "Today's Train": "今日火车",
+      "Frozen out next week (R4 and R5 only)": "下周被排除（仅限R4和R5）",
+      "Upcoming Events": "即将到来的活动",
+      "No announcements.": "暂无公告。",
+      "No events.": "暂无活动。",
+      "Train 1 conductor:": "火车1列车长：",
+      "Train 2 conductor:": "火车2列车长：",
+      "No train lineup set for today yet.": "今天尚未设置火车阵容。",
+      "Nobody is frozen out.": "无人被排除。",
+      "Train lineup": "火车阵容",
+      "Set the lineup for this date": "设置该日期的阵容",
+      "Train 1 conductor": "火车1列车长",
+      "Train 2 conductor": "火车2列车长",
+      "Save lineup": "保存阵容",
+      "Member list": "成员列表",
+      "New member name": "新成员名称",
+      "Add": "添加",
+      "Remove selected": "移除所选",
+      "No lineup set for this date.": "该日期尚未设置阵容。",
+      "Choose a date and all four names.": "请选择日期和全部四个名字。",
+      "Lineup saved.": "阵容已保存。",
+      "Choose a name": "选择名字",
+      "Submit your power": "提交您的战力",
+      "Alliance power": "联盟战力",
+      "T1 power, e.g. 65.65": "T1战力，例如 65.65",
+      "T2 power": "T2战力",
+      "T3 power": "T3战力",
+      "T4 power (optional)": "T4战力（可选）",
+      "T4 (optional)": "T4（可选）",
+      "Total Hero Power, e.g. 203.2": "英雄总战力，例如 203.2",
+      "Submit": "提交",
+      "Member": "成员",
+      "Please fill in the name, T1 to T3 and Total Hero Power.": "请填写名字、T1至T3以及英雄总战力。",
+      "Power must be a number, like 65.65.": "战力必须是数字，例如 65.65。",
+      "Power submitted.": "战力已提交。",
+      "Write a message": "写一条留言",
+      "Post": "发布",
+      "No messages yet.": "暂无留言。",
+      "Choose your name and write a message.": "请选择您的名字并写一条留言。",
+      "Post an announcement": "发布公告",
+      "Title": "标题",
+      "Announcement text": "公告内容",
+      "End date (optional)": "结束日期（可选）",
+      "Post announcement": "发布公告",
+      "Add an event": "添加活动",
+      "Event title": "活动标题",
+      "Details": "详情",
+      "Add event": "添加活动",
+      "Change my password": "修改我的密码",
+      "New password": "新密码",
+      "Owner tools (R5 only)": "所有者工具（仅限R5）",
+      "Change the member password": "修改成员密码",
+      "New member password": "新的成员密码",
+      "Change member password": "修改成员密码",
+      "Delete an entry": "删除记录",
+      "Announcement": "公告",
+      "Event": "活动",
+      "Message": "留言",
+      "Power entry": "战力记录",
+      "Entry number": "记录编号",
+      "Delete": "删除",
+      "Entry numbers can be seen in the Supabase table editor.": "记录编号可在 Supabase 表格编辑器中查看。",
+      "Add a title and some text.": "请添加标题和内容。",
+      "Announcement posted.": "公告已发布。",
+      "Add a title and a start time.": "请添加标题和开始时间。",
+      "Event added.": "活动已添加。",
+      "Use at least 6 characters.": "请至少使用6个字符。",
+      "Password changed.": "密码已修改。",
+      "Use at least 8 characters.": "请至少使用8个字符。",
+      "Could not change the password. Try signing in again first.": "无法修改密码。请先重新登录再试。",
+      "Your password has been changed.": "您的密码已修改。",
+      "Delete this entry for good?": "确定永久删除此记录吗？",
+      "Deleted.": "已删除。",
+      "Storm attendance": "风暴出勤",
+      "Reason (optional)": "原因（可选）",
+      "Log absence": "记录缺席",
+      "Current streaks of consecutive missed weeks": "当前连续缺席周数",
+      "Storm": "风暴",
+      "Weeks missed in a row": "连续缺席周数",
+      "Last missed": "最近缺席",
+      "All logged absences": "所有缺席记录",
+      "Date": "日期",
+      "Reason": "原因",
+      "Remove": "移除",
+      "No current streaks.": "目前没有连续缺席记录。",
+      "Nothing logged yet.": "暂无记录。",
+      "Choose a date and a member.": "请选择日期和成员。",
+      "Remove this entry?": "确定移除此记录吗？",
+      "SVS daily scores": "SVS每日积分",
+      "« Previous week": "« 上一周",
+      "Next week »": "下一周 »",
+      "Enter scores": "录入积分",
+      "Fill in any days you have. Blank days are left as they are, and saving a day again replaces its score.": "填写您有数据的日期。留空的日期保持不变，再次保存某一天将替换该天的积分。",
+      "Save scores": "保存积分",
+      "This week": "本周",
+      "Name": "名称",
+      "Mon": "周一",
+      "Tue": "周二",
+      "Wed": "周三",
+      "Thu": "周四",
+      "Fri": "周五",
+      "Sat": "周六",
+      "Sun": "周日",
+      "N/A": "无",
+      "No scores entered for this week yet.": "本周尚未录入积分。",
+      "Choose a name.": "请选择名字。",
+      "Scores must be numbers, like 1250000.": "积分必须是数字，例如 1250000。",
+      "Enter at least one score.": "请至少录入一个积分。",
+      "Action log": "操作日志",
+      "The latest 300 updates made by R4 and R5 leaders, newest first.": "R4和R5管理层最近的300条更新，最新的在前。",
+      "When": "时间",
+      "Who": "操作人",
+      "Rank": "级别",
+      "Action": "操作",
+      "Posted announcement": "发布了公告",
+      "Added event": "添加了活动",
+      "Added member to list": "将成员添加到列表",
+      "Removed member from list": "将成员从列表移除",
+      "Logged storm absence": "记录了风暴缺席",
+      "Removed storm absence": "移除了风暴缺席记录",
+      "Entered SVS scores": "录入了SVS积分",
+      "Removed SVS scores": "移除了SVS积分",
+      "Changed the member password": "修改了成员密码",
+      "Changed own password": "修改了自己的密码"
+  };
+  // Chinese versions of the sentences above, in the same order.
+  const ZH_PATTERNS = [
+      "$1 · 截止：$2",
+      "$1（$2，缺席$3周）",
+      "$1（下周被排除）",
+      "从周一 $1 开始的一周",
+      "$1 的成长",
+      "要将 $1 从成员列表中移除吗？",
+      "要移除 $1 本周的所有积分吗？",
+      "设置了 $1 的火车阵容",
+      "删除了 $1 记录 $2"
+  ];
+
   const dict = new Map();
   WORDS.forEach(w => dict.set(w[0], w.slice(1)));
 
@@ -202,6 +370,13 @@
 
   function translate(en) {
     if (lang === 'en') return en;
+    if (lang === 'zh') {
+      if (ZH[en] !== undefined) return ZH[en];
+      for (let k = 0; k < PATTERNS.length; k++) {
+        if (PATTERNS[k][0].test(en)) return en.replace(PATTERNS[k][0], ZH_PATTERNS[k]);
+      }
+      return en;
+    }
     const i = ORDER.indexOf(lang);
     const hit = dict.get(en);
     if (hit) return hit[i];
