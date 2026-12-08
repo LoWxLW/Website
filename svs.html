@@ -15,22 +15,24 @@
  <h2>SVS daily scores</h2>
 
  <div class="card">
-  <button onclick="shift(-7)">&laquo; Previous week</button>
-  <input type="date" id="wk" onchange="load()">
-  <button onclick="shift(7)">Next week &raquo;</button>
-  <p id="weeklabel"></p>
+  <div class="form-row">
+   <button class="btn-secondary" onclick="shift(-7)">&laquo; Previous week</button>
+   <input type="date" id="wk" onchange="load()">
+   <button class="btn-secondary" onclick="shift(7)">Next week &raquo;</button>
+  </div>
+  <p id="weeklabel" class="card-meta"></p>
  </div>
 
  <h3>Enter scores</h3>
  <div class="card">
-  <select id="who" class="members" onchange="fillInputs()"></select>
-  <div id="inputs" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"></div>
+  <select id="who" class="members" onchange="fillInputs()" style="width:100%"></select>
+  <div id="inputs" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin:10px 0"></div>
   <button onclick="save()">Save scores</button>
   <p><small>Fill in any days you have. Blank days are left as they are, and saving a day again replaces its score.</small></p>
  </div>
 
  <h3>This week</h3>
- <div style="overflow-x:auto">
+ <div class="table-wrap">
   <table>
    <thead><tr><th>Name</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th><th></th></tr></thead>
    <tbody id="rows"></tbody>
@@ -111,7 +113,7 @@ async function removeRow(name) {
  if (!rank) return;
  await buildNav(rank);
  document.getElementById('inputs').innerHTML = DAYS.map((d, i) =>
-  '<label style="font-size:13px">' + d + '<br><input id="d' + (i + 1) + '" inputmode="decimal" style="width:100px"></label>').join('');
+  '<label style="font-size:13px">' + d + '<br><input id="d' + (i + 1) + '" inputmode="decimal" style="width:100%"></label>').join('');
  await fillMemberSelects();
  document.getElementById('wk').value = today();
  await load();

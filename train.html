@@ -19,19 +19,27 @@
  <div id="editor" style="display:none">
   <h3>Set the lineup for this date</h3>
   <div class="card">
-   Train 1 conductor <select id="c1" class="members"></select><br>
-   Train 2 conductor <select id="c2" class="members"></select><br>
-   VIP 1 <select id="v1" class="members"></select><br>
-   VIP 2 <select id="v2" class="members"></select><br>
-   <button onclick="saveDay()">Save lineup</button>
+   <div class="form-row">
+    <div style="flex:1 1 200px">Train 1 conductor<br><select id="c1" class="members" style="width:100%"></select></div>
+    <div style="flex:1 1 200px">Train 2 conductor<br><select id="c2" class="members" style="width:100%"></select></div>
+   </div>
+   <div class="form-row">
+    <div style="flex:1 1 200px">VIP 1<br><select id="v1" class="members" style="width:100%"></select></div>
+    <div style="flex:1 1 200px">VIP 2<br><select id="v2" class="members" style="width:100%"></select></div>
+   </div>
+   <button onclick="saveDay()" style="margin-top:8px">Save lineup</button>
   </div>
 
   <h3>Member list</h3>
   <div class="card">
-   <input id="newname" placeholder="New member name">
-   <button onclick="addMember()">Add</button><br>
-   <select id="rem" class="members"></select>
-   <button onclick="removeMember()">Remove selected</button>
+   <div class="form-row">
+    <input id="newname" placeholder="New member name">
+    <button onclick="addMember()">Add</button>
+   </div>
+   <div class="form-row">
+    <select id="rem" class="members"></select>
+    <button class="btn-danger" onclick="removeMember()">Remove selected</button>
+   </div>
   </div>
  </div>
 </main>
@@ -41,8 +49,12 @@ async function loadDay() {
  if (!d) return;
  const t = await call('read_train', { d });
  document.getElementById('view').innerHTML = t
-  ? 'Train 1 conductor: <b>' + esc(t.conductor1) + '</b><br>Train 2 conductor: <b>' + esc(t.conductor2) +
-    '</b><br>VIP 1: <b>' + esc(t.vip1) + '</b><br>VIP 2: <b>' + esc(t.vip2) + '</b>'
+  ? '<div class="stat-grid">' +
+    '<div class="stat-tile"><span class="stat-label">Train 1 conductor:</span><span class="stat-value">' + esc(t.conductor1) + '</span></div>' +
+    '<div class="stat-tile"><span class="stat-label">Train 2 conductor:</span><span class="stat-value">' + esc(t.conductor2) + '</span></div>' +
+    '<div class="stat-tile"><span class="stat-label">VIP 1:</span><span class="stat-value">' + esc(t.vip1) + '</span></div>' +
+    '<div class="stat-tile"><span class="stat-label">VIP 2:</span><span class="stat-value">' + esc(t.vip2) + '</span></div>' +
+    '</div>'
   : 'No lineup set for this date.';
 }
 async function saveDay() {

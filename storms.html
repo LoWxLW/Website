@@ -14,24 +14,30 @@
 <main>
  <h2>Storm attendance</h2>
  <div class="card">
-  <select id="storm"><option>Desert Storm</option><option>Canyon Storm</option></select>
-  <input type="date" id="day"><br>
-  <select id="who" class="members"></select><br>
+  <div class="form-row">
+   <select id="storm"><option>Desert Storm</option><option>Canyon Storm</option></select>
+   <input type="date" id="day">
+  </div>
+  <select id="who" class="members" style="width:100%"></select><br>
   <input id="why" placeholder="Reason (optional)" style="width:100%"><br>
   <button onclick="addAbsence()">Log absence</button>
  </div>
 
  <h3>Current streaks of consecutive missed weeks</h3>
- <table>
-  <thead><tr><th>Storm</th><th>Member</th><th>Weeks missed in a row</th><th>Last missed</th></tr></thead>
-  <tbody id="streaks"></tbody>
- </table>
+ <div class="table-wrap">
+  <table>
+   <thead><tr><th>Storm</th><th>Member</th><th>Weeks missed in a row</th><th>Last missed</th></tr></thead>
+   <tbody id="streaks"></tbody>
+  </table>
+ </div>
 
  <h3>All logged absences</h3>
- <table>
-  <thead><tr><th>Storm</th><th>Date</th><th>Member</th><th>Reason</th><th></th></tr></thead>
-  <tbody id="entries"></tbody>
- </table>
+ <div class="table-wrap">
+  <table>
+   <thead><tr><th>Storm</th><th>Date</th><th>Member</th><th>Reason</th><th></th></tr></thead>
+   <tbody id="entries"></tbody>
+  </table>
+ </div>
 </main>
 <script>
 async function load() {
@@ -42,7 +48,7 @@ async function load() {
  ).join('') || '<tr><td colspan="4">No current streaks.</td></tr>';
  document.getElementById('entries').innerHTML = d.entries.map(e =>
   '<tr><td>' + esc(e.storm) + '</td><td>' + esc(e.event_date) + '</td><td>' + esc(e.member_name) + '</td><td>' +
-  esc(e.reason) + '</td><td><button onclick="removeAbsence(' + Number(e.id) + ')">Remove</button></td></tr>'
+  esc(e.reason) + '</td><td><button class="rm" onclick="removeAbsence(' + Number(e.id) + ')">Remove</button></td></tr>'
  ).join('') || '<tr><td colspan="5">Nothing logged yet.</td></tr>';
 }
 async function addAbsence() {

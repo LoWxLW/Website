@@ -11,15 +11,24 @@
 </head>
 <body>
 <nav id="nav">
- <div class="navleft"><span class="brand"><img src="logo.png" alt="LoWx" onerror="this.style.display='none'"></span></div>
- <a class="adminlink" href="admin-login.html">Admin Login</a>
+ <div class="navleft">
+  <span class="brand">
+   <img src="logo.png" alt="LoWx" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+   <span class="brand-badge" style="display:none">LoWx</span>
+  </span>
+ </div>
+ <div class="navright">
+  <a class="adminlink" href="admin-login.html">Admin Login</a>
+ </div>
 </nav>
 <main>
- <div class="card">
+ <div class="card" style="max-width:460px;margin:32px auto">
   <h2>LoWx Alliance</h2>
   <p>Enter the alliance password to continue.</p>
-  <input id="pw" type="password" placeholder="Password">
-  <button onclick="enter()">Enter</button>
+  <div class="form-row">
+   <input id="pw" type="password" placeholder="Password">
+   <button onclick="enter()">Enter</button>
+  </div>
   <p id="msg"></p>
  </div>
 </main>
