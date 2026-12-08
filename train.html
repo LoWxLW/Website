@@ -29,18 +29,6 @@
    </div>
    <button onclick="saveDay()" style="margin-top:8px">Save lineup</button>
   </div>
-
-  <h3>Member list</h3>
-  <div class="card">
-   <div class="form-row">
-    <input id="newname" placeholder="New member name">
-    <button onclick="addMember()">Add</button>
-   </div>
-   <div class="form-row">
-    <select id="rem" class="members"></select>
-    <button class="btn-danger" onclick="removeMember()">Remove selected</button>
-   </div>
-  </div>
  </div>
 </main>
 <script>
@@ -63,19 +51,6 @@ async function saveDay() {
  await call('set_train', { d: g('day'), c1: g('c1'), c2: g('c2'), v1: g('v1'), v2: g('v2') });
  alert('Lineup saved.');
  loadDay();
-}
-async function addMember() {
- const n = document.getElementById('newname').value.trim();
- if (!n) return;
- await call('add_member', { who: n });
- document.getElementById('newname').value = '';
- await fillMemberSelects();
-}
-async function removeMember() {
- const n = document.getElementById('rem').value;
- if (!n || !confirm('Remove ' + n + ' from the member list?')) return;
- await call('remove_member', { who: n });
- await fillMemberSelects();
 }
 (async () => {
  const rank = await requireLogin(1);

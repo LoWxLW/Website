@@ -12,6 +12,18 @@
 <body class="locked">
 <nav id="nav"></nav>
 <main>
+ <h2>Member list</h2>
+ <div class="card">
+  <div class="form-row">
+   <input id="newname" placeholder="New member name">
+   <button onclick="addMember()">Add</button>
+  </div>
+  <div class="form-row">
+   <select id="rem" class="members"></select>
+   <button class="btn-danger" onclick="removeMember()">Remove selected</button>
+  </div>
+ </div>
+
  <h2>Post an announcement</h2>
  <div class="card">
   <input id="atitle" placeholder="Title" style="width:100%"><br>
@@ -70,6 +82,19 @@
  </div>
 </main>
 <script>
+async function addMember() {
+ const n = document.getElementById('newname').value.trim();
+ if (!n) return;
+ await call('add_member', { who: n });
+ document.getElementById('newname').value = '';
+ await fillMemberSelects();
+}
+async function removeMember() {
+ const n = document.getElementById('rem').value;
+ if (!n || !confirm('Remove ' + n + ' from the member list?')) return;
+ await call('remove_member', { who: n });
+ await fillMemberSelects();
+}
 async function postAnn() {
  const t = document.getElementById('atitle').value.trim(), b = document.getElementById('abody').value.trim();
  if (!t || !b) { alert('Add a title and some text.'); return; }
@@ -123,6 +148,7 @@ async function del() {
  const rank = await requireLogin(2);
  if (!rank) return;
  await buildNav(rank);
+ await fillMemberSelects();
  if (rank >= 3) document.getElementById('owner').style.display = 'block';
 })();
 </script>

@@ -33,7 +33,7 @@
    <input id="t4" inputmode="decimal" placeholder="T4 power (optional)">
   </div>
   <div class="form-row">
-   <input id="thp" inputmode="decimal" placeholder="Total Hero Power, e.g. 203.2">
+   <input id="thp" inputmode="decimal" pattern="^\d+\.\d$" placeholder="Total Hero Power, e.g. 204.2">
    <button onclick="submitPower()">Submit</button>
   </div>
  </div>
@@ -146,6 +146,7 @@ async function submitPower() {
   thp: v('thp')
  };
  if (!p.member_name || !p.t1_power || !p.t2_power || !p.t3_power || !p.thp) { alert('Please fill in the name, T1 to T3 and Total Hero Power.'); return; }
+ if (!/^\d+\.\d$/.test(p.thp)) { alert('Total Hero Power must be in a format like 204.2.'); return; }
  if (['t1_power', 't2_power', 't3_power', 'thp'].some(k => isNaN(Number(p[k]))) || (p.t4_power && isNaN(Number(p.t4_power)))) { alert('Power must be a number, like 65.65.'); return; }
  await call('submit_power', { p });
  alert('Power submitted.');
