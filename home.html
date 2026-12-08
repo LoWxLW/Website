@@ -3,7 +3,7 @@
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1">
- <title>LoWx Home</title>
+ <title>LoWx Command Center</title>
  <link rel="stylesheet" href="style.css">
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="config.js"></script>
@@ -11,85 +11,206 @@
 </head>
 <body class="locked">
 <nav id="nav"></nav>
-<main>
- <h2>Announcements</h2>
- <div id="ann"></div>
- <button id="more" class="btn-secondary" style="display:none" onclick="showAll()">Show older announcements</button>
+<main class="cmd-main">
+ <section class="hero-banner">
+  <img class="hero-img" src="banner.png" alt="" onerror="this.style.display='none'">
+  <div class="hero-art" aria-hidden="true">
+   <svg viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid slice">
+    <defs>
+     <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#13222d"/>
+      <stop offset="50%" stop-color="#1d3540"/>
+      <stop offset="100%" stop-color="#222a24"/>
+     </linearGradient>
+     <radialGradient id="glow" cx="50%" cy="42%" r="35%">
+      <stop offset="0%" stop-color="#f0b429" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#f0b429" stop-opacity="0"/>
+     </radialGradient>
+     <linearGradient id="crest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe082"/>
+      <stop offset="50%" stop-color="#f0b429"/>
+      <stop offset="100%" stop-color="#9e6b11"/>
+     </linearGradient>
+    </defs>
+    <rect width="1200" height="260" fill="url(#sky)"/>
+    <rect width="1200" height="260" fill="url(#glow)"/>
+    <path d="M0 195 L180 155 L340 175 L520 145 L720 165 L920 135 L1200 160 L1200 260 L0 260 Z" fill="#101820" opacity="0.75"/>
+    <path d="M840 165 V115 H875 V130 H910 V105 H960 V135 H1005 V118 H1045 V165 Z" fill="#18242f" opacity="0.85"/>
+    <g transform="translate(210,122)" opacity="0.88">
+     <rect x="20" y="42" width="175" height="26" rx="10" fill="#141e27" stroke="#364a5e" stroke-width="2"/>
+     <path d="M45 42 L70 20 H145 L165 42 Z" fill="#1b2834" stroke="#476078" stroke-width="2"/>
+     <line x1="150" y1="28" x2="275" y2="2" stroke="#5b7691" stroke-width="7" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(600,108)">
+     <path d="M-56 -48 L0 -68 L56 -48 L44 26 L0 58 L-44 26 Z" fill="#141b24" stroke="url(#crest)" stroke-width="4"/>
+     <path d="M-36 -30 L-14 -12 L0 -38 L14 -12 L36 -30 L26 16 L0 36 L-26 16 Z" fill="url(#crest)"/>
+    </g>
+   </svg>
+  </div>
+  <div class="hero-footer">
+   <span class="hero-sub">Alliance intel, daily train assignments, and top power rankings</span>
+   <span id="trackedBadge" class="hero-pill">0 Members Tracked</span>
+  </div>
+ </section>
 
- <h2>Today's Train</h2>
- <div id="train" class="card"></div>
+ <section class="podium-section">
+  <div class="section-kicker">TOP POWER LEADERS</div>
+  <div id="podium" class="podium-grid"></div>
+ </section>
 
- <div id="frozenbox" style="display:none">
-  <h2>Frozen out next week (R4 and R5 only)</h2>
-  <div id="frozen" class="card"></div>
+ <div class="cmd-grid">
+  <div class="cmd-left">
+   <div class="section-title-bar">
+    <h2>Alliance Announcements</h2>
+   </div>
+   <div id="ann"></div>
+   <button id="more" class="btn-subtle" style="display:none" onclick="showAll()">Show older announcements</button>
+  </div>
+
+  <div class="cmd-right">
+   <div class="section-kicker">TODAY'S TRAIN LINEUP</div>
+   <div id="train" class="card cmd-card"></div>
+
+   <div class="section-kicker">UPCOMING EVENTS</div>
+   <div id="events"></div>
+
+   <div id="frozenbox" class="frozen-panel" style="display:none">
+    <div class="frozen-title">&#9888; FROZEN OUT NEXT WEEK (R4 / R5)</div>
+    <div id="frozen"></div>
+   </div>
+  </div>
  </div>
-
- <h2>Upcoming Events</h2>
- <div id="events"></div>
 </main>
 <script>
-let all = [];
+let allAnn = [];
 let currentRank = 0;
 
+function squadIcon(type) {
+ const t = String(type || '').toLowerCase();
+ if (t.includes('air')) return '&#9992; Air squad';
+ if (t.includes('missile')) return '&#128640; Missile squad';
+ if (t.includes('tank')) return '&#128737; Tank squad';
+ return esc(type || 'Squad');
+}
+
+function renderPodium(list) {
+ const sorted = [...(list || [])]
+  .filter(r => r && r.member_name && r.thp != null)
+  .sort((a, b) => Number(b.thp) - Number(a.thp))
+  .slice(0, 3);
+ const box = document.getElementById('podium');
+ if (!sorted.length) {
+  box.innerHTML = '<div class="card cmd-card">No power rankings submitted yet.</div>';
+  return;
+ }
+ const slots = [
+  { pos: 2, item: sorted[1], cls: 'podium-card' },
+  { pos: 1, item: sorted[0], cls: 'podium-card podium-first' },
+  { pos: 3, item: sorted[2], cls: 'podium-card' }
+ ];
+ box.innerHTML = slots.map(s => {
+  if (!s.item) return '<div class="' + s.cls + ' podium-empty"><span class="podium-rank">#' + s.pos + '</span><div><div class="podium-name">—</div></div></div>';
+  return '<div class="' + s.cls + '">' +
+   '<div class="podium-rank">#' + s.pos + '</div>' +
+   '<div class="podium-info">' +
+    '<div class="podium-name">' + esc(s.item.member_name) + '</div>' +
+    '<div class="podium-thp">' + esc(s.item.thp) + ' THP</div>' +
+    '<div class="podium-squad">' + squadIcon(s.item.t1_type) + '</div>' +
+   '</div></div>';
+ }).join('');
+}
+
+function fmtShortDate(iso) {
+ if (!iso) return '';
+ const d = new Date(iso);
+ return d.toLocaleDateString(undefined, { month: 'short', day: '2-digit' });
+}
+
+function fmtCountdown(iso) {
+ const diff = new Date(iso).getTime() - Date.now();
+ if (diff <= 0 && diff > -10800000) return '<span class="badge-live">LIVE / STARTED</span>';
+ if (diff <= 0) return '<span class="badge-time">STARTED</span>';
+ const mins = Math.floor(diff / 60000);
+ const days = Math.floor(mins / 1440);
+ const hrs = Math.floor((mins % 1440) / 60);
+ const rem = mins % 60;
+ const label = days > 0 ? (days + 'd ' + String(hrs).padStart(2, '0') + 'h ' + String(rem).padStart(2, '0') + 'm') : (hrs + 'h ' + String(rem).padStart(2, '0') + 'm');
+ return '<span class="badge-time">' + label + '</span>';
+}
+
 function annCard(a) {
- const delBtn = currentRank >= 2
-  ? '<button class="btn-danger" onclick="delPost(\'announcements\', ' + Number(a.id) + ')">Delete</button>'
+ const meta = fmtShortDate(a.created_at) + (a.end_date ? ' &middot; ends ' + fmtShortDate(a.end_date) : '');
+ const delBtn = (currentRank >= 2 && a.id != null)
+  ? '<div class="card-actions"><button type="button" class="link-danger" onclick="removeItem(\'announcements\',' + Number(a.id) + ')">Remove</button></div>'
   : '';
- return '<div class="card"><div class="card-header"><span class="card-title">' + esc(a.title) + '</span>' + delBtn + '</div>' +
-  '<div class="card-body">' + esc(a.body) + '</div><small class="card-meta">' +
-  new Date(a.created_at).toLocaleDateString() + (a.end_date ? ' · ends ' + esc(a.end_date) : '') + '</small></div>';
+ return '<div class="card cmd-card">' +
+  '<div class="card-head"><b>' + esc(a.title) + '</b><span class="card-date">' + meta + '</span></div>' +
+  '<div class="card-body">' + esc(a.body) + '</div>' +
+  delBtn + '</div>';
 }
 
 function eventCard(e) {
- const delBtn = currentRank >= 2
-  ? '<button class="btn-danger" onclick="delPost(\'events\', ' + Number(e.id) + ')">Delete</button>'
+ const delBtn = (currentRank >= 2 && e.id != null)
+  ? '<div class="card-actions"><button type="button" class="link-danger" onclick="removeItem(\'events\',' + Number(e.id) + ')">Remove</button></div>'
   : '';
- return '<div class="card"><div class="card-header"><span class="card-title">' + esc(e.title) + '</span>' + delBtn + '</div>' +
-  '<div class="card-body">' + esc(e.details) + '</div><small class="card-meta">' +
-  new Date(e.starts_at).toLocaleString() + '</small></div>';
+ return '<div class="card cmd-card">' +
+  '<div class="card-head"><b>' + esc(e.title) + '</b>' + fmtCountdown(e.starts_at) + '</div>' +
+  (e.details ? '<div class="card-body">' + esc(e.details) + '</div>' : '') +
+  delBtn + '</div>';
 }
 
 function showAll() {
- document.getElementById('ann').innerHTML = all.map(annCard).join('');
+ document.getElementById('ann').innerHTML = allAnn.map(annCard).join('');
  document.getElementById('more').style.display = 'none';
 }
 
-async function delPost(tbl, id) {
- if (!confirm('Delete this entry for good?')) return;
- await call('delete_row', { tbl, rid: id });
- await loadHome();
+async function removeItem(tbl, rid) {
+ if (!confirm('Delete this entry?')) return;
+ await call('delete_row', { tbl, rid });
+ await loadDashboard();
 }
 
-async function loadHome() {
- const home = await call('read_home');
- all = home.announcements;
- document.getElementById('ann').innerHTML = all.slice(0, 5).map(annCard).join('') || '<p>No announcements.</p>';
- document.getElementById('more').style.display = all.length > 5 ? 'inline-flex' : 'none';
- document.getElementById('events').innerHTML = home.events.map(eventCard).join('') || '<p>No events.</p>';
-}
+async function loadDashboard() {
+ const [home, powerList, membersList, t] = await Promise.all([
+  call('read_home'),
+  call('read_power'),
+  call('read_members'),
+  call('read_train', { d: today() })
+ ]);
 
-(async () => {
- currentRank = await requireLogin(1);
- if (!currentRank) return;
- await buildNav(currentRank);
- await loadHome();
+ const count = Array.isArray(membersList) ? membersList.length : (Array.isArray(powerList) ? powerList.length : 0);
+ document.getElementById('trackedBadge').textContent = count + ' Members Tracked';
 
- const t = await call('read_train', { d: today() });
+ renderPodium(powerList);
+
+ allAnn = home.announcements || [];
+ document.getElementById('ann').innerHTML = allAnn.slice(0, 3).map(annCard).join('') || '<div class="card cmd-card">No announcements.</div>';
+ document.getElementById('more').style.display = allAnn.length > 3 ? 'inline-block' : 'none';
+
+ document.getElementById('events').innerHTML = (home.events || []).map(eventCard).join('') || '<div class="card cmd-card">No events.</div>';
+
  document.getElementById('train').innerHTML = t
-  ? '<div class="stat-grid">' +
-    '<div class="stat-tile"><span class="stat-label">Train 1 conductor:</span><span class="stat-value">' + esc(t.conductor1) + '</span></div>' +
-    '<div class="stat-tile"><span class="stat-label">Train 2 conductor:</span><span class="stat-value">' + esc(t.conductor2) + '</span></div>' +
-    '<div class="stat-tile"><span class="stat-label">VIP 1:</span><span class="stat-value">' + esc(t.vip1) + '</span></div>' +
-    '<div class="stat-tile"><span class="stat-label">VIP 2:</span><span class="stat-value">' + esc(t.vip2) + '</span></div>' +
-    '</div>'
+  ? '<div class="train-line">Train 1 Conductor: <b>' + esc(t.conductor1) + '</b></div>' +
+    '<div class="train-line">Train 2 Conductor: <b>' + esc(t.conductor2) + '</b></div>' +
+    '<div class="train-line">VIP 1: <b>' + esc(t.vip1) + '</b></div>' +
+    '<div class="train-line">VIP 2: <b>' + esc(t.vip2) + '</b></div>'
   : 'No train lineup set for today yet.';
 
  if (currentRank >= 2) {
   const fr = await call('read_frozen');
   document.getElementById('frozenbox').style.display = 'block';
-  document.getElementById('frozen').innerHTML = fr.map(f =>
-   esc(f.member_name) + ' (' + esc(f.storm) + ', ' + f.streak + ' weeks missed)').join('<br>') || 'Nobody is frozen out.';
+  document.getElementById('frozen').innerHTML = (fr && fr.length)
+   ? fr.map(f => '<div class="frozen-row"><b>' + esc(f.member_name) + '</b> &mdash; ' + esc(f.storm) + ' &middot; ' + f.streak + ' wks missed (FROZEN NEXT WEEK)</div>').join('')
+   : '<div class="frozen-row">Nobody is frozen out.</div>';
  }
+}
+
+(async () => {
+ const rank = await requireLogin(1);
+ if (!rank) return;
+ currentRank = rank;
+ await buildNav(rank);
+ await loadDashboard();
 })();
 </script>
 </body>

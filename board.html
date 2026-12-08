@@ -14,30 +14,18 @@
 <main>
  <h2>Message Board</h2>
  <div class="card">
-  <select id="who" class="members" style="width:100%"></select><br>
+  <select id="who" class="members"></select><br>
   <textarea id="msg" rows="3" style="width:100%" placeholder="Write a message"></textarea><br>
   <button onclick="post()">Post</button>
  </div>
  <div id="list"></div>
 </main>
 <script>
-let currentRank = 0;
-
 async function load() {
  const list = await call('read_messages');
- document.getElementById('list').innerHTML = list.map(m => {
-  const delBtn = currentRank >= 2
-   ? '<button class="btn-danger" onclick="delMsg(' + Number(m.id) + ')">Delete</button>'
-   : '';
-  return '<div class="card"><div class="card-header"><div><b>' + esc(m.name) + '</b> <small class="card-meta" style="display:inline;margin-left:8px">' +
-   new Date(m.created_at).toLocaleString() + '</small></div>' + delBtn + '</div>' +
-   '<div class="card-body">' + esc(m.body) + '</div></div>';
- }).join('') || '<p>No messages yet.</p>';
-}
-async function delMsg(id) {
- if (!confirm('Delete this entry for good?')) return;
- await call('delete_row', { tbl: 'messages', rid: id });
- load();
+ document.getElementById('list').innerHTML = list.map(m =>
+  '<div class="card"><b>' + esc(m.name) + '</b> <small>' + new Date(m.created_at).toLocaleString() + '</small><br>' + esc(m.body) + '</div>'
+ ).join('') || '<p>No messages yet.</p>';
 }
 async function post() {
  const who = document.getElementById('who').value;
@@ -48,9 +36,9 @@ async function post() {
  load();
 }
 (async () => {
- currentRank = await requireLogin(1);
- if (!currentRank) return;
- await buildNav(currentRank);
+ const rank = await requireLogin(1);
+ if (!rank) return;
+ await buildNav(rank);
  await fillMemberSelects();
  await load();
 })();
