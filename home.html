@@ -68,7 +68,7 @@
   </div>
 
   <div class="cmd-right">
-   <div class="section-kicker">WEEKLY TRAIN SCHEDULE</div>
+   <div class="section-kicker">7-DAY TRAIN SCHEDULE</div>
    <div id="train"></div>
 
    <div class="section-kicker">UPCOMING EVENTS</div>
@@ -170,17 +170,13 @@ async function removeItem(tbl, rid) {
  await loadDashboard();
 }
 
-function getWeekDates() {
+function getNext7Days() {
  const now = new Date();
  const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
- const dayOfWeek = base.getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
- const diffToMon = (dayOfWeek === 0 ? -6 : 1 - dayOfWeek);
- const monday = new Date(base);
- monday.setDate(base.getDate() + diffToMon);
  const days = [];
  for (let i = 0; i < 7; i++) {
-  const d = new Date(monday);
-  d.setDate(monday.getDate() + i);
+  const d = new Date(base);
+  d.setDate(base.getDate() + i);
   const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const label = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
   days.push({ iso, label });
@@ -208,7 +204,7 @@ function renderTrainLines(t) {
 }
 
 async function loadDashboard() {
- const week = getWeekDates();
+ const week = getNext7Days();
  const todayIso = today();
 
  const [home, powerList, membersList, ...weekTrains] = await Promise.all([
@@ -257,7 +253,7 @@ async function loadDashboard() {
  }).join('');
 
  trainHtml += '<div class="card cmd-card train-week-box">' +
-  '<div class="train-week-title">REST OF THIS WEEK</div>' +
+  '<div class="train-week-title">NEXT 6 DAYS</div>' +
   otherDaysHtml +
  '</div>';
 
