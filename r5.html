@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>LoWx R5 Tools</title>
+ <link rel="stylesheet" href="style.css">
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="config.js"></script>
+ <script src="app.js"></script>
+</head>
+<body class="locked">
+<nav id="nav"></nav>
+<main>
+ <h2>R5 Owner Tools</h2>
+
+ <div class="card">
+  <h3>Change the member password</h3>
+  <div class="form-row">
+   <input id="newpw" type="password" placeholder="New member password">
+   <button onclick="changePw()">Change member password</button>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>Change a leader password</h3>
+  <div class="form-row">
+   <input id="leaderuser" placeholder="Leader in-game name">
+   <input id="leaderpw" type="password" placeholder="New leader password" autocomplete="new-password">
+   <button onclick="changeLeaderPw()">Change leader password</button>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>Delete an entry</h3>
+  <div class="form-row">
+   <select id="tbl"><option value="announcements">Announcement</option><option value="events">Event</option><option value="messages">Message</option><option value="power">Power entry</option></select>
+   <input id="rid" placeholder="Entry number">
+   <button class="btn-danger" onclick="del()">Delete</button>
+  </div>
+  <p><small>Entry numbers can be seen in the Supabase table editor.</small></p>
+ </div>
+</main>
+<script>
+async function changePw() {
+ const n = document.getElementById('newpw').value;
+ if (n.length < 6) { alert('Use at least 6 characters.'); return; }
+ await call('set_member_password', { new_pw: n });
+ document.getElementById('newpw').value = '';
+ alert('Password changed.');
+}
+async function changeLeaderPw() {
+ const target = document.getElementById('leaderuser').value.trim();
+ const n = document.getElementById('leaderpw').value;
+ if (!target) { alert('Enter the leader in-game name.'); return; }
+ if (n.length < 8) { alert('Use at least 8 characters.'); return; }
+ await call('r5_reset_leader_password', { target_username: target, new_pw: n });
+ document.getElementById('leaderuser').value = '';
+ document.getElementById('leaderpw').value = '';
+ alert('Leader password changed.');
+}
+async function del() {
+ const id = document.getElementById('rid').value.trim();
+ if (!id || isNaN(Number(id)) || !confirm('Delete this entry for good?')) return;
+ await call('delete_row', { tbl: document.getElementById('tbl').value, rid: Number(id) });
+ document.getElementById('rid').value = '';
+ alert('Deleted.');
+}
+(async () => {
+ const rank = await requireLogin(3);
+ if (!rank) return;
+ await buildNav(rank);
+})();
+</script>
+</body>
+</html>

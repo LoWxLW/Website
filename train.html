@@ -23,35 +23,105 @@
     <div style="flex:1 1 200px">Train 1 conductor<br><select id="c1" class="members" style="width:100%"></select></div>
     <div style="flex:1 1 200px">Train 2 conductor<br><select id="c2" class="members" style="width:100%"></select></div>
    </div>
-   <div class="form-row">
-    <div style="flex:1 1 200px">VIP 1<br><select id="v1" class="members" style="width:100%"></select></div>
-    <div style="flex:1 1 200px">VIP 2<br><select id="v2" class="members" style="width:100%"></select></div>
+   <div class="form-row" style="margin-top:8px">
+    <div style="flex:1 1 200px">
+     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <span>Slot 1 (optional)</span>
+      <span style="display:inline-flex;gap:10px;font-size:13px">
+       <label style="cursor:pointer"><input type="checkbox" id="v1_vip" onchange="pickRole('v1','VIP')"> VIP</label>
+       <label style="cursor:pointer"><input type="checkbox" id="v1_grd" onchange="pickRole('v1','Guardian')"> Guardian</label>
+      </span>
+     </div>
+     <select id="v1" class="members" style="width:100%"></select>
+    </div>
+    <div style="flex:1 1 200px">
+     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <span>Slot 2 (optional)</span>
+      <span style="display:inline-flex;gap:10px;font-size:13px">
+       <label style="cursor:pointer"><input type="checkbox" id="v2_vip" onchange="pickRole('v2','VIP')"> VIP</label>
+       <label style="cursor:pointer"><input type="checkbox" id="v2_grd" onchange="pickRole('v2','Guardian')"> Guardian</label>
+      </span>
+     </div>
+     <select id="v2" class="members" style="width:100%"></select>
+    </div>
    </div>
    <button onclick="saveDay()" style="margin-top:8px">Save lineup</button>
   </div>
  </div>
 </main>
 <script>
+function pickRole(slot, role) {
+ const vipBox = document.getElementById(slot + '_vip');
+ const grdBox = document.getElementById(slot + '_grd');
+ if (role === 'VIP' && vipBox.checked) grdBox.checked = false;
+ if (role === 'Guardian' && grdBox.checked) vipBox.checked = false;
+}
+
+function parseSlot(raw, fallbackLabel) {
+ if (!raw) return null;
+ const m = String(raw).match(/^(VIP|Guardian):\s*(.+)$/i);
+ if (m) {
+  const role = m[1].toLowerCase() === 'guardian' ? 'Guardian' : 'VIP';
+  return { role, name: m[2].trim() };
+ }
+ return { role: fallbackLabel, name: String(raw).trim() };
+}
+
+function formatSlot(slot, fallbackRole) {
+ const name = document.getElementById(slot).value.trim();
+ if (!name) return '';
+ const isVip = document.getElementById(slot + '_vip').checked;
+ const isGrd = document.getElementById(slot + '_grd').checked;
+ const role = isGrd ? 'Guardian' : (isVip ? 'VIP' : fallbackRole);
+ return role + ': ' + name;
+}
+
+function populateEditor(t) {
+ if (!document.getElementById('c1')) return;
+ document.getElementById('c1').value = (t && t.conductor1) ? t.conductor1 : '';
+ document.getElementById('c2').value = (t && t.conductor2) ? t.conductor2 : '';
+ ['v1', 'v2'].forEach((slot, idx) => {
+  const parsed = t ? parseSlot(t['vip' + (idx + 1)], '') : null;
+  document.getElementById(slot).value = parsed ? parsed.name : '';
+  document.getElementById(slot + '_vip').checked = !!(parsed && parsed.role === 'VIP');
+  document.getElementById(slot + '_grd').checked = !!(parsed && parsed.role === 'Guardian');
+ });
+}
+
 async function loadDay() {
  const d = document.getElementById('day').value;
  if (!d) return;
  const t = await call('read_train', { d });
- document.getElementById('view').innerHTML = t
-  ? '<div class="stat-grid">' +
-    '<div class="stat-tile"><span class="stat-label">Train 1 conductor:</span><span class="stat-value">' + esc(t.conductor1) + '</span></div>' +
-    '<div class="stat-tile"><span class="stat-label">Train 2 conductor:</span><span class="stat-value">' + esc(t.conductor2) + '</span></div>' +
-    '<div class="stat-tile"><span class="stat-label">VIP 1:</span><span class="stat-value">' + esc(t.vip1) + '</span></div>' +
-    '<div class="stat-tile"><span class="stat-label">VIP 2:</span><span class="stat-value">' + esc(t.vip2) + '</span></div>' +
-    '</div>'
+ populateEditor(t);
+ if (!t) {
+  document.getElementById('view').innerHTML = 'No lineup set for this date.';
+  return;
+ }
+ const tiles = [];
+ if (t.conductor1) tiles.push('<div class="stat-tile"><span class="stat-label">Train 1 conductor:</span><span class="stat-value">' + esc(t.conductor1) + '</span></div>');
+ if (t.conductor2) tiles.push('<div class="stat-tile"><span class="stat-label">Train 2 conductor:</span><span class="stat-value">' + esc(t.conductor2) + '</span></div>');
+ const s1 = parseSlot(t.vip1, 'VIP 1');
+ if (s1 && s1.name) tiles.push('<div class="stat-tile"><span class="stat-label">' + esc(s1.role) + ':</span><span class="stat-value">' + esc(s1.name) + '</span></div>');
+ const s2 = parseSlot(t.vip2, 'VIP 2');
+ if (s2 && s2.name) tiles.push('<div class="stat-tile"><span class="stat-label">' + esc(s2.role) + ':</span><span class="stat-value">' + esc(s2.name) + '</span></div>');
+ document.getElementById('view').innerHTML = tiles.length
+  ? '<div class="stat-grid">' + tiles.join('') + '</div>'
   : 'No lineup set for this date.';
 }
+
 async function saveDay() {
- const g = id => document.getElementById(id).value;
- if (!g('day') || !g('c1') || !g('c2') || !g('v1') || !g('v2')) { alert('Choose a date and all four names.'); return; }
- await call('set_train', { d: g('day'), c1: g('c1'), c2: g('c2'), v1: g('v1'), v2: g('v2') });
+ const d = document.getElementById('day').value;
+ if (!d) { alert('Choose a date.'); return; }
+ const c1 = document.getElementById('c1').value.trim();
+ const c2 = document.getElementById('c2').value.trim();
+ const v1 = formatSlot('v1', 'VIP 1');
+ const v2 = formatSlot('v2', 'VIP 2');
+ if (!c1 && !c2 && !v1 && !v2) { alert('Choose at least one player for the lineup.'); return; }
+ await call('set_train', { d, c1, c2, v1, v2 });
  alert('Lineup saved.');
  loadDay();
 }
+
 (async () => {
  const rank = await requireLogin(1);
  if (!rank) return;

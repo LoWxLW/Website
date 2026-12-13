@@ -16,6 +16,7 @@
     ["Storm Attendance", "Fırtına Katılımı", "Stormnärvaro", "Présence aux tempêtes", "Myrskyosallistuminen"],
     ["SVS Scores", "SVS Puanları", "SVS-poäng", "Scores SVS", "SVS-pisteet"],
     ["Action Log", "İşlem Günlüğü", "Åtgärdslogg", "Journal des actions", "Toimintaloki"],
+    ["R5 Tools", "R5 Araçları", "R5-verktyg", "Outils R5", "R5-työkalut"],
     ["Admin Login", "Yönetici Girişi", "Admininloggning", "Connexion admin", "Ylläpitäjän kirjautuminen"],
 
     // Login and access messages
@@ -99,6 +100,7 @@
     ["Change my password", "Şifremi değiştir", "Ändra mitt lösenord", "Changer mon mot de passe", "Vaihda salasanani"],
     ["New password", "Yeni şifre", "Nytt lösenord", "Nouveau mot de passe", "Uusi salasana"],
     ["Owner tools (R5 only)", "Sahip araçları (yalnızca R5)", "Ägarverktyg (endast R5)", "Outils du propriétaire (R5 uniquement)", "Omistajan työkalut (vain R5)"],
+    ["R5 Owner Tools", "R5 Sahip Araçları", "R5 Ägarverktyg", "Outils Propriétaire R5", "R5 Omistajan Työkalut"],
     ["Change the member password", "Üye şifresini değiştir", "Ändra medlemslösenordet", "Changer le mot de passe des membres", "Vaihda jäsenten salasana"],
     ["New member password", "Yeni üye şifresi", "Nytt medlemslösenord", "Nouveau mot de passe des membres", "Uusi jäsensalasana"],
     ["Change member password", "Üye şifresini değiştir", "Ändra medlemslösenord", "Changer le mot de passe des membres", "Vaihda jäsensalasana"],
@@ -203,6 +205,7 @@
       "Storm Attendance": "风暴出勤",
       "SVS Scores": "SVS积分",
       "Action Log": "操作日志",
+      "R5 Tools": "R5 工具",
       "Admin Login": "管理员登录",
       "Enter the alliance password to continue.": "请输入联盟密码以继续。",
       "Password": "密码",
@@ -274,6 +277,7 @@
       "Change my password": "修改我的密码",
       "New password": "新密码",
       "Owner tools (R5 only)": "所有者工具（仅限R5）",
+      "R5 Owner Tools": "R5 所有者工具",
       "Change the member password": "修改成员密码",
       "New member password": "新的成员密码",
       "Change member password": "修改成员密码",

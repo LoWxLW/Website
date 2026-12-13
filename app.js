@@ -97,6 +97,7 @@ async function buildNav(rank) {
   if (rank == null) rank = await getRank();
   const links = [['home.html', 'Home'], ['train.html', 'Train'], ['board.html', 'Message Board'], ['power.html', 'Power']];
   if (rank >= 2) { links.push(['admin.html', 'Manage']); links.push(['storms.html', 'Storm Attendance']); links.push(['svs.html', 'SVS Scores']); links.push(['log.html', 'Action Log']); }
+  if (rank >= 3) { links.push(['r5.html', 'R5 Tools']); }
   document.getElementById('nav').innerHTML =
     '<div class="navleft"><a class="brand" href="home.html"><img src="logo.png" alt="LoWx" onerror="this.style.display=\'none\'"></a>' +
     '<div class="links">' + links.map(l => '<a href="' + l[0] + '">' + l[1] + '</a>').join('') + '</div></div>' +

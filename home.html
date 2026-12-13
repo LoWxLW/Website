@@ -189,11 +189,21 @@ async function loadDashboard() {
 
  document.getElementById('events').innerHTML = (home.events || []).map(eventCard).join('') || '<div class="card cmd-card">No events.</div>';
 
- document.getElementById('train').innerHTML = t
-  ? '<div class="train-line">Train 1 Conductor: <b>' + esc(t.conductor1) + '</b></div>' +
-    '<div class="train-line">Train 2 Conductor: <b>' + esc(t.conductor2) + '</b></div>' +
-    '<div class="train-line">VIP 1: <b>' + esc(t.vip1) + '</b></div>' +
-    '<div class="train-line">VIP 2: <b>' + esc(t.vip2) + '</b></div>'
+ function parseTrainSlot(raw, fallback) {
+  if (!raw) return null;
+  const m = String(raw).match(/^(VIP|Guardian):\s*(.+)$/i);
+  if (m) return { role: m[1].toLowerCase() === 'guardian' ? 'Guardian' : 'VIP', name: m[2].trim() };
+  return { role: fallback, name: String(raw).trim() };
+ }
+ const trainLines = [];
+ if (t && t.conductor1) trainLines.push('<div class="train-line">Train 1 Conductor: <b>' + esc(t.conductor1) + '</b></div>');
+ if (t && t.conductor2) trainLines.push('<div class="train-line">Train 2 Conductor: <b>' + esc(t.conductor2) + '</b></div>');
+ const ts1 = t ? parseTrainSlot(t.vip1, 'VIP 1') : null;
+ if (ts1 && ts1.name) trainLines.push('<div class="train-line">' + esc(ts1.role) + ': <b>' + esc(ts1.name) + '</b></div>');
+ const ts2 = t ? parseTrainSlot(t.vip2, 'VIP 2') : null;
+ if (ts2 && ts2.name) trainLines.push('<div class="train-line">' + esc(ts2.role) + ': <b>' + esc(ts2.name) + '</b></div>');
+ document.getElementById('train').innerHTML = trainLines.length
+  ? trainLines.join('')
   : 'No train lineup set for today yet.';
 
  if (currentRank >= 2) {
