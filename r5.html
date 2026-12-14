@@ -28,6 +28,22 @@
  </div>
 
  <div class="card">
+  <h3>Manage admins (R4 / R5)</h3>
+  <div class="form-row">
+   <input id="adminUserInput" placeholder="Username" list="adminUserSuggestions">
+   <datalist id="adminUserSuggestions"></datalist>
+   <select id="adminRoleSelect">
+    <option value="r4">R4 Admin (Rank 2)</option>
+    <option value="r5">R5 Admin (Rank 3)</option>
+   </select>
+   <button onclick="addAdmin()">Add / update admin</button>
+   <button class="btn-danger" onclick="removeAdmin()">Remove admin</button>
+   <button onclick="loadAdmins()">Refresh list</button>
+  </div>
+  <div id="adminListBox"><p><small>Loading admins...</small></p></div>
+ </div>
+
+ <div class="card">
   <h3>Change the member password</h3>
   <div class="form-row">
    <input id="newpw" type="password" placeholder="New member password">
@@ -53,11 +69,19 @@
   </div>
   <p><small>Entry numbers can be seen in the Supabase table editor.</small></p>
  </div>
-</main><script>
+</main>
+<script>
 const memberRanks = new Map();
 
+function parseRpcJson(res) {
+ if (typeof res === 'string') {
+  try { return JSON.parse(res); } catch (e) { return res; }
+ }
+ return res;
+}
+
 function syncRankDropdown() {
- const who = (document.getElementById('rankuser').value || '').trim();
+ const who = document.getElementById('rankuser').value;
  const rankSel = document.getElementById('rankval');
  if (who && memberRanks.has(who)) {
   rankSel.value = String(memberRanks.get(who));
@@ -67,44 +91,128 @@ function syncRankDropdown() {
 }
 
 async function loadMembersWithRanks() {
- let list = await call('read_members');
- if (typeof list === 'string') {
-  try { list = JSON.parse(list); } catch (e) { list = []; }
- }
- console.log('read_members response:', list);
-
+ const list = await call('read_members');
  memberRanks.clear();
  const sel = document.getElementById('rankuser');
  const current = sel.value;
-
- const items = (Array.isArray(list) ? list : []).map(m => {
-  if (typeof m === 'string') {
-   return { name: m.trim(), rank: 1 };
-  }
-  const name = String(m?.name ?? '').trim();
-  const rank = Number(m?.rank ?? m?.member_rank ?? m?.tier ?? 1);
-  return { name, rank: [1, 2, 3].includes(rank) ? rank : 1 };
- }).filter(x => x.name);
-
- items.forEach(x => memberRanks.set(x.name, x.rank));
-
- sel.innerHTML = '<option value="">Choose a name</option>' + items
-  .map(x => '<option value="' + esc(x.name) + '">' + esc(x.name) + '</option>')
-  .join('');
-
+ sel.innerHTML = '<option value="">Choose a name</option>' + (list || []).map(m => {
+  const r = Number(m.rank ?? m.member_rank ?? m.tier ?? 1);
+  if (m.name) memberRanks.set(m.name, r);
+  return '<option value="' + esc(m.name) + '">' + esc(m.name) + '</option>';
+ }).join('');
  if (current && memberRanks.has(current)) sel.value = current;
  syncRankDropdown();
 }
 
+async function loadAdmins() {
+ const box = document.getElementById('adminListBox');
+ const dl = document.getElementById('adminUserSuggestions');
+ if (!box) return;
+
+ try {
+  const raw = await call('list_admins');
+  const parsed = parseRpcJson(raw);
+  const rows = Array.isArray(parsed) ? parsed : [];
+
+  if (dl) {
+   dl.innerHTML = rows
+    .filter(r => r && r.username)
+    .map(r => '<option value="' + esc(r.username) + '"></option>')
+    .join('');
+  }
+
+  const activeAdmins = rows.filter(r => {
+   const effectiveRole = String(
+    r.auth_role && r.auth_role !== 'none' ? r.auth_role : r.profile_role || ''
+   ).toLowerCase();
+   return effectiveRole === 'r4' || effectiveRole === 'r5';
+  });
+
+  if (!activeAdmins.length) {
+   box.innerHTML = '<p><small>No R4 or R5 admins found.</small></p>';
+   return;
+  }
+
+  box.innerHTML = '<ul>' + activeAdmins.map(r => {
+   const effectiveRole = String(
+    r.auth_role && r.auth_role !== 'none' ? r.auth_role : r.profile_role || 'member'
+   ).toUpperCase();
+   const authNote = r.has_auth_user ? '' : ' <small>(no auth user yet)</small>';
+   return (
+    '<li><strong>' + esc(r.username) + '</strong> — ' + esc(effectiveRole) + authNote +
+    ' <button class="btn-danger" onclick="quickRemoveAdmin(\'' + esc(r.username) + '\')">Remove</button></li>'
+   );
+  }).join('') + '</ul>';
+ } catch (err) {
+  box.innerHTML = '<p><small>Could not load admins: ' + esc(err.message || String(err)) + '</small></p>';
+ }
+}
+
+async function addAdmin() {
+ const input = document.getElementById('adminUserInput');
+ const select = document.getElementById('adminRoleSelect');
+ const target = (input.value || '').trim();
+ const role = select.value || 'r4';
+ if (!target) { alert('Enter a username first.'); return; }
+
+ try {
+  const res = parseRpcJson(await call('grant_admin', {
+   target_username: target,
+   admin_role: role
+  }));
+  input.value = '';
+  await Promise.all([loadAdmins(), loadMembersWithRanks()]);
+  alert(
+   'Updated ' + target + ' to ' + role.toUpperCase() +
+   ' (profiles updated: ' + (res?.profiles_updated ?? 0) +
+   ', auth users updated: ' + (res?.auth_users_updated ?? 0) + ').'
+  );
+ } catch (err) {
+  alert('Error updating admin: ' + (err.message || String(err)));
+ }
+}
+
+async function removeAdmin() {
+ const input = document.getElementById('adminUserInput');
+ const target = (input.value || '').trim();
+ if (!target) { alert('Enter a username first.'); return; }
+ if (!confirm('Remove admin access for ' + target + '?')) return;
+
+ try {
+  const res = parseRpcJson(await call('revoke_admin', {
+   target_username: target
+  }));
+  input.value = '';
+  await Promise.all([loadAdmins(), loadMembersWithRanks()]);
+  alert(
+   'Removed admin access for ' + target +
+   ' (profiles updated: ' + (res?.profiles_updated ?? 0) +
+   ', auth users updated: ' + (res?.auth_users_updated ?? 0) + ').'
+  );
+ } catch (err) {
+  alert('Error removing admin: ' + (err.message || String(err)));
+ }
+}
+
+async function quickRemoveAdmin(username) {
+ if (!confirm('Remove admin access for ' + username + '?')) return;
+
+ try {
+  await call('revoke_admin', { target_username: username });
+  await Promise.all([loadAdmins(), loadMembersWithRanks()]);
+ } catch (err) {
+  alert('Error removing admin: ' + (err.message || String(err)));
+ }
+}
+
 async function changeRank() {
- const who = (document.getElementById('rankuser').value || '').trim();
+ const who = document.getElementById('rankuser').value;
  const newRank = Number(document.getElementById('rankval').value);
  if (!who) { alert('Choose a name.'); return; }
  await call('set_member_rank', { who, new_rank: newRank });
  memberRanks.set(who, newRank);
  alert('Rank updated for ' + who + '.');
 }
-
 async function changePw() {
  const n = document.getElementById('newpw').value;
  if (n.length < 6) { alert('Use at least 6 characters.'); return; }
@@ -112,7 +220,6 @@ async function changePw() {
  document.getElementById('newpw').value = '';
  alert('Password changed.');
 }
-
 async function changeLeaderPw() {
  const target = document.getElementById('leaderuser').value.trim();
  const n = document.getElementById('leaderpw').value;
@@ -123,22 +230,8 @@ async function changeLeaderPw() {
  document.getElementById('leaderpw').value = '';
  alert('Leader password changed.');
 }
-
 async function del() {
  const id = document.getElementById('rid').value.trim();
  if (!id || isNaN(Number(id)) || !confirm('Delete this entry for good?')) return;
  await call('delete_row', { tbl: document.getElementById('tbl').value, rid: Number(id) });
- document.getElementById('rid').value = '';
- alert('Deleted.');
-}
-
-(async () => {
- const rank = await requireLogin(3);
- if (!rank) return;
- await buildNav(rank);
- document.getElementById('rankuser').addEventListener('change', syncRankDropdown);
- await loadMembersWithRanks();
-})();
-</script>
-</body>
-</html>
+ document.getElementById('rid').value =
