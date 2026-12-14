@@ -140,13 +140,21 @@ async function loadAdmins() {
    const authNote = r.has_auth_user ? '' : ' <small>(no auth user yet)</small>';
    return (
     '<li><strong>' + esc(r.username) + '</strong> — ' + esc(effectiveRole) + authNote +
-    ' <button class="btn-danger" onclick="quickRemoveAdmin(\'' + esc(r.username) + '\')">Remove</button></li>'
+    ' <button type="button" class="btn-danger js-remove-admin" data-username="' + esc(r.username) + '">Remove</button></li>'
    );
   }).join('') + '</ul>';
  } catch (err) {
   box.innerHTML = '<p><small>Could not load admins: ' + esc(err.message || String(err)) + '</small></p>';
  }
 }
+
+document.addEventListener('click', async (e) => {
+ const btn = e.target.closest('.js-remove-admin');
+ if (!btn) return;
+ const username = btn.getAttribute('data-username');
+ if (!username) return;
+ await quickRemoveAdmin(username);
+});
 
 async function addAdmin() {
  const input = document.getElementById('adminUserInput');
@@ -234,4 +242,20 @@ async function del() {
  const id = document.getElementById('rid').value.trim();
  if (!id || isNaN(Number(id)) || !confirm('Delete this entry for good?')) return;
  await call('delete_row', { tbl: document.getElementById('tbl').value, rid: Number(id) });
- document.getElementById('rid').value =
+ document.getElementById('rid').value = '';
+ alert('Deleted.');
+}
+(async () => {
+ try {
+  const rank = await requireLogin(3);
+  if (!rank) return;
+  await buildNav(rank);
+  await Promise.all([loadMembersWithRanks(), loadAdmins()]);
+ } catch (err) {
+  console.error('R5 init error:', err);
+  document.body.classList.remove('locked');
+ }
+})();
+</script>
+</body>
+</html>
