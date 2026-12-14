@@ -53,12 +53,11 @@
   </div>
   <p><small>Entry numbers can be seen in the Supabase table editor.</small></p>
  </div>
-</main>
-<script>
+</main><script>
 const memberRanks = new Map();
 
 function syncRankDropdown() {
- const who = document.getElementById('rankuser').value;
+ const who = (document.getElementById('rankuser').value || '').trim();
  const rankSel = document.getElementById('rankval');
  if (who && memberRanks.has(who)) {
   rankSel.value = String(memberRanks.get(who));
@@ -68,27 +67,44 @@ function syncRankDropdown() {
 }
 
 async function loadMembersWithRanks() {
- const list = await call('read_members');
+ let list = await call('read_members');
+ if (typeof list === 'string') {
+  try { list = JSON.parse(list); } catch (e) { list = []; }
+ }
+ console.log('read_members response:', list);
+
  memberRanks.clear();
  const sel = document.getElementById('rankuser');
  const current = sel.value;
- sel.innerHTML = '<option value="">Choose a name</option>' + (list || []).map(m => {
-  const r = Number(m.rank ?? m.member_rank ?? m.tier ?? 1);
-  if (m.name) memberRanks.set(m.name, r);
-  return '<option value="' + esc(m.name) + '">' + esc(m.name) + '</option>';
- }).join('');
+
+ const items = (Array.isArray(list) ? list : []).map(m => {
+  if (typeof m === 'string') {
+   return { name: m.trim(), rank: 1 };
+  }
+  const name = String(m?.name ?? '').trim();
+  const rank = Number(m?.rank ?? m?.member_rank ?? m?.tier ?? 1);
+  return { name, rank: [1, 2, 3].includes(rank) ? rank : 1 };
+ }).filter(x => x.name);
+
+ items.forEach(x => memberRanks.set(x.name, x.rank));
+
+ sel.innerHTML = '<option value="">Choose a name</option>' + items
+  .map(x => '<option value="' + esc(x.name) + '">' + esc(x.name) + '</option>')
+  .join('');
+
  if (current && memberRanks.has(current)) sel.value = current;
  syncRankDropdown();
 }
 
 async function changeRank() {
- const who = document.getElementById('rankuser').value;
+ const who = (document.getElementById('rankuser').value || '').trim();
  const newRank = Number(document.getElementById('rankval').value);
  if (!who) { alert('Choose a name.'); return; }
  await call('set_member_rank', { who, new_rank: newRank });
  memberRanks.set(who, newRank);
  alert('Rank updated for ' + who + '.');
 }
+
 async function changePw() {
  const n = document.getElementById('newpw').value;
  if (n.length < 6) { alert('Use at least 6 characters.'); return; }
@@ -96,6 +112,7 @@ async function changePw() {
  document.getElementById('newpw').value = '';
  alert('Password changed.');
 }
+
 async function changeLeaderPw() {
  const target = document.getElementById('leaderuser').value.trim();
  const n = document.getElementById('leaderpw').value;
@@ -106,6 +123,7 @@ async function changeLeaderPw() {
  document.getElementById('leaderpw').value = '';
  alert('Leader password changed.');
 }
+
 async function del() {
  const id = document.getElementById('rid').value.trim();
  if (!id || isNaN(Number(id)) || !confirm('Delete this entry for good?')) return;
@@ -113,10 +131,12 @@ async function del() {
  document.getElementById('rid').value = '';
  alert('Deleted.');
 }
+
 (async () => {
  const rank = await requireLogin(3);
  if (!rank) return;
  await buildNav(rank);
+ document.getElementById('rankuser').addEventListener('change', syncRankDropdown);
  await loadMembersWithRanks();
 })();
 </script>
