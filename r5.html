@@ -8,6 +8,52 @@
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="config.js"></script>
  <script src="app.js"></script>
+ <style>
+  .admin-list-wrap {
+   margin-top: 12px;
+   overflow-x: auto;
+  }
+  .admin-table {
+   width: 100%;
+   border-collapse: collapse;
+   font-size: 0.95rem;
+  }
+  .admin-table th,
+  .admin-table td {
+   text-align: left;
+   padding: 8px 10px;
+   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+   vertical-align: middle;
+  }
+  .admin-table th {
+   font-size: 0.8rem;
+   text-transform: uppercase;
+   letter-spacing: 0.04em;
+   opacity: 0.7;
+  }
+  .admin-table td:last-child,
+  .admin-table th:last-child {
+   text-align: right;
+   width: 1%;
+   white-space: nowrap;
+  }
+  .role-pill {
+   display: inline-block;
+   padding: 2px 8px;
+   border-radius: 999px;
+   font-size: 0.78rem;
+   font-weight: 600;
+   background: rgba(255, 255, 255, 0.1);
+  }
+  .role-pill.r5 {
+   background: rgba(245, 158, 11, 0.2);
+   color: #fbbf24;
+  }
+  .btn-sm {
+   padding: 4px 10px;
+   font-size: 0.82rem;
+  }
+ </style>
 </head>
 <body class="locked">
 <nav id="nav"></nav>
@@ -40,7 +86,7 @@
    <button class="btn-danger" onclick="removeAdmin()">Remove admin</button>
    <button onclick="loadAdmins()">Refresh list</button>
   </div>
-  <div id="adminListBox"><p><small>Loading admins...</small></p></div>
+  <div id="adminListBox" class="admin-list-wrap"><p><small>Loading admins...</small></p></div>
  </div>
 
  <div class="card">
@@ -133,16 +179,28 @@ async function loadAdmins() {
    return;
   }
 
-  box.innerHTML = '<ul>' + activeAdmins.map(r => {
-   const effectiveRole = String(
+  const bodyRows = activeAdmins.map(r => {
+   const roleLower = String(
     r.auth_role && r.auth_role !== 'none' ? r.auth_role : r.profile_role || 'member'
-   ).toUpperCase();
+   ).toLowerCase();
+   const roleUpper = roleLower.toUpperCase();
    const authNote = r.has_auth_user ? '' : ' <small>(no auth user yet)</small>';
+   const pillClass = roleLower === 'r5' ? 'role-pill r5' : 'role-pill';
+
    return (
-    '<li><strong>' + esc(r.username) + '</strong> — ' + esc(effectiveRole) + authNote +
-    ' <button type="button" class="btn-danger js-remove-admin" data-username="' + esc(r.username) + '">Remove</button></li>'
+    '<tr>' +
+     '<td><strong>' + esc(r.username) + '</strong>' + authNote + '</td>' +
+     '<td><span class="' + pillClass + '">' + esc(roleUpper) + '</span></td>' +
+     '<td><button type="button" class="btn-danger btn-sm js-remove-admin" data-username="' + esc(r.username) + '">Remove</button></td>' +
+    '</tr>'
    );
-  }).join('') + '</ul>';
+  }).join('');
+
+  box.innerHTML =
+   '<table class="admin-table">' +
+    '<thead><tr><th>Username</th><th>Role</th><th>Action</th></tr></thead>' +
+    '<tbody>' + bodyRows + '</tbody>' +
+   '</table>';
  } catch (err) {
   box.innerHTML = '<p><small>Could not load admins: ' + esc(err.message || String(err)) + '</small></p>';
  }
