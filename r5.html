@@ -17,7 +17,7 @@
  <div class="card">
   <h3>Change a member's rank</h3>
   <div class="form-row">
-   <select id="rankuser" class="members"></select>
+   <select id="rankuser" class="members" onchange="syncRankDropdown()"></select>
    <select id="rankval">
     <option value="1">Member (Rank 1)</option>
     <option value="2">R4 Leader (Rank 2)</option>
@@ -55,11 +55,38 @@
  </div>
 </main>
 <script>
+const memberRanks = new Map();
+
+function syncRankDropdown() {
+ const who = document.getElementById('rankuser').value;
+ const rankSel = document.getElementById('rankval');
+ if (who && memberRanks.has(who)) {
+  rankSel.value = String(memberRanks.get(who));
+ } else {
+  rankSel.value = '1';
+ }
+}
+
+async function loadMembersWithRanks() {
+ const list = await call('read_members');
+ memberRanks.clear();
+ const sel = document.getElementById('rankuser');
+ const current = sel.value;
+ sel.innerHTML = '<option value="">Choose a name</option>' + (list || []).map(m => {
+  const r = Number(m.rank ?? m.member_rank ?? m.tier ?? 1);
+  if (m.name) memberRanks.set(m.name, r);
+  return '<option value="' + esc(m.name) + '">' + esc(m.name) + '</option>';
+ }).join('');
+ if (current && memberRanks.has(current)) sel.value = current;
+ syncRankDropdown();
+}
+
 async function changeRank() {
  const who = document.getElementById('rankuser').value;
  const newRank = Number(document.getElementById('rankval').value);
  if (!who) { alert('Choose a name.'); return; }
  await call('set_member_rank', { who, new_rank: newRank });
+ memberRanks.set(who, newRank);
  alert('Rank updated for ' + who + '.');
 }
 async function changePw() {
@@ -90,7 +117,7 @@ async function del() {
  const rank = await requireLogin(3);
  if (!rank) return;
  await buildNav(rank);
- await fillMemberSelects();
+ await loadMembersWithRanks();
 })();
 </script>
 </body>
