@@ -116,3 +116,190 @@ body.locked main, body.locked nav { visibility: hidden; }
  .train-week-row { flex-direction: column; gap: 3px; }
  .train-week-roster { text-align: left; }
 }
+
+
+/* === Paired Train Cards (Conductor + Time + VIP/Guardian) === */
+.train-pair-list {
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+}
+.train-pair-grid {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 14px;
+}
+@media (max-width: 640px) {
+ .train-pair-grid {
+  grid-template-columns: 1fr;
+ }
+}
+.train-group-card {
+ background: rgba(15, 21, 29, 0.85);
+ border: 1px solid #263140;
+ border-left: 3px solid #f0b429;
+ border-radius: 9px;
+ padding: 11px 13px;
+ transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.train-today-card .train-group-card {
+ background: rgba(18, 22, 28, 0.82);
+ border-color: rgba(240, 180, 41, 0.35);
+ border-left: 3px solid #f0b429;
+}
+.train-group-card:hover {
+ border-color: rgba(240, 180, 41, 0.65);
+}
+.train-group-head {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ gap: 8px;
+ margin-bottom: 6px;
+}
+.train-group-label {
+ font-size: 11px;
+ font-weight: 800;
+ letter-spacing: 0.06em;
+ text-transform: uppercase;
+ color: #94a3b8;
+}
+.train-today-card .train-group-label {
+ color: #cbd5e1;
+}
+.train-time-pill {
+ font-size: 10.5px;
+ font-weight: 800;
+ letter-spacing: 0.04em;
+ padding: 2px 8px;
+ border-radius: 999px;
+ background: rgba(240, 180, 41, 0.14);
+ border: 1px solid rgba(240, 180, 41, 0.45);
+ color: #f0b429;
+ white-space: nowrap;
+}
+.train-conductor-name {
+ font-size: 15px;
+ font-weight: 700;
+ color: #f8fafc;
+ line-height: 1.25;
+}
+.train-today-card .train-conductor-name {
+ color: #ffe082;
+}
+.train-sub-slot {
+ display: flex;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 7px;
+ margin-top: 8px;
+ padding-top: 7px;
+ border-top: 1px dashed rgba(255, 255, 255, 0.1);
+}
+.role-badge {
+ font-size: 10px;
+ font-weight: 800;
+ letter-spacing: 0.05em;
+ text-transform: uppercase;
+ padding: 2px 7px;
+ border-radius: 999px;
+ white-space: nowrap;
+}
+.role-badge.vip {
+ background: rgba(240, 180, 41, 0.16);
+ border: 1px solid rgba(240, 180, 41, 0.45);
+ color: #f5c451;
+}
+.role-badge.guardian {
+ background: rgba(56, 189, 248, 0.15);
+ border: 1px solid rgba(56, 189, 248, 0.45);
+ color: #7dd3fc;
+}
+.train-sub-name {
+ font-size: 13.5px;
+ font-weight: 600;
+ color: #dbe4ee;
+}
+.train-sub-empty {
+ font-size: 12px;
+ color: #64748b;
+ font-style: italic;
+}
+
+/* Compact 6-day roster rows on Home page */
+.train-week-row {
+ flex-direction: column;
+ gap: 7px;
+ padding: 11px 0;
+}
+.train-week-day {
+ font-size: 12px;
+ font-weight: 800;
+ letter-spacing: 0.04em;
+ text-transform: uppercase;
+ color: #f0b429;
+ min-width: 0;
+}
+.train-week-roster {
+ width: 100%;
+ text-align: left;
+}
+.train-week-roster .train-group-card {
+ padding: 8px 11px;
+}
+.train-week-roster .train-conductor-name {
+ font-size: 13.5px;
+}
+.train-week-roster .train-sub-slot {
+ margin-top: 5px;
+ padding-top: 5px;
+}
+.train-week-roster .train-sub-name {
+ font-size: 12.5px;
+}
+
+/* Train page day header & card polish */
+.train-date-bar {
+ display: flex;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 10px;
+ margin-bottom: 14px;
+}
+.train-view-head {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 8px;
+ margin-bottom: 12px;
+ padding-bottom: 10px;
+ border-bottom: 1px solid #242e3b;
+}
+.train-view-title {
+ font-size: 15px;
+ font-weight: 800;
+ color: #f1f5f9;
+ letter-spacing: 0.02em;
+}
+.train-view-sub {
+ font-size: 12px;
+ color: #94a3b8;
+}
+.train-editor-pair {
+ background: #12171e;
+ border: 1px solid #242e3b;
+ border-radius: 8px;
+ padding: 12px 14px;
+ flex: 1 1 260px;
+}
+.train-editor-head {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ margin-bottom: 8px;
+}
+.train-editor-head strong {
+ font-size: 13px;
+ color: #f1f5f9;
+}
