@@ -191,16 +191,38 @@ function parseTrainSlot(raw, fallback) {
  return { role: fallback, name: String(raw).trim() };
 }
 
+function renderTrainPairCard(num, timeLabel, conductor, slotRaw, fallbackRole) {
+ const slot = parseTrainSlot(slotRaw, fallbackRole);
+ const hasCond = Boolean(conductor && String(conductor).trim());
+ const hasSlot = Boolean(slot && slot.name);
+ if (!hasCond && !hasSlot) return '';
+
+ const roleLower = hasSlot ? String(slot.role || '').toLowerCase() : '';
+ const badgeCls = roleLower.includes('guardian') ? 'role-badge guardian' : 'role-badge vip';
+ const subHtml = hasSlot
+  ? '<div class="train-sub-slot"><span class="' + badgeCls + '">' + esc(slot.role) + '</span><span class="train-sub-name">' + esc(slot.name) + '</span></div>'
+  : '';
+
+ return (
+  '<div class="train-group-card">' +
+   '<div class="train-group-head">' +
+    '<span class="train-group-label">Conductor ' + num + '</span>' +
+    '<span class="train-time-pill">' + esc(timeLabel) + '</span>' +
+   '</div>' +
+   '<div class="train-conductor-name">' + (hasCond ? esc(conductor) : '<span class="train-sub-empty">Not assigned</span>') + '</div>' +
+   subHtml +
+  '</div>'
+ );
+}
+
 function renderTrainLines(t) {
  if (!t) return [];
- const lines = [];
- if (t.conductor1) lines.push('<div class="train-line">Train 1 Conductor: <b>' + esc(t.conductor1) + '</b></div>');
- if (t.conductor2) lines.push('<div class="train-line">Train 2 Conductor: <b>' + esc(t.conductor2) + '</b></div>');
- const ts1 = parseTrainSlot(t.vip1, 'VIP 1');
- if (ts1 && ts1.name) lines.push('<div class="train-line">' + esc(ts1.role) + ': <b>' + esc(ts1.name) + '</b></div>');
- const ts2 = parseTrainSlot(t.vip2, 'VIP 2');
- if (ts2 && ts2.name) lines.push('<div class="train-line">' + esc(ts2.role) + ': <b>' + esc(ts2.name) + '</b></div>');
- return lines;
+ const cards = [];
+ const c1 = renderTrainPairCard(1, '1700CET', t.conductor1, t.vip1, 'VIP');
+ const c2 = renderTrainPairCard(2, '2100CET', t.conductor2, t.vip2, 'VIP');
+ if (c1) cards.push(c1);
+ if (c2) cards.push(c2);
+ return cards;
 }
 
 async function loadDashboard() {
@@ -237,7 +259,7 @@ async function loadDashboard() {
     '<span class="train-today-date">' + esc(todayItem.label) + '</span>' +
    '</div>' +
    (todayLines.length
-    ? todayLines.join('')
+    ? '<div class="train-pair-list">' + todayLines.join('') + '</div>'
     : '<div class="train-empty">No train lineup set for today yet.</div>') +
   '</div>';
 
@@ -247,7 +269,7 @@ async function loadDashboard() {
   return '<div class="train-week-row">' +
    '<div class="train-week-day">' + esc(w.label) + '</div>' +
    '<div class="train-week-roster">' +
-    (lines.length ? lines.join('') : '<span class="train-empty">Not set</span>') +
+    (lines.length ? '<div class="train-pair-list">' + lines.join('') + '</div>' : '<span class="train-empty">Not set</span>') +
    '</div>' +
   '</div>';
  }).join('');
