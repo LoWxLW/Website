@@ -58,6 +58,17 @@
   <div id="podium" class="podium-grid"></div>
  </section>
 
+ <section class="events-hero-section">
+  <div class="events-hero-header">
+   <div class="events-hero-title-wrap">
+    <span class="events-hero-badge">&#9889; PRIORITY</span>
+    <h2>Upcoming Events</h2>
+   </div>
+   <span class="events-hero-sub">Live countdowns &amp; alliance schedule</span>
+  </div>
+  <div id="events" class="events-hero-grid"></div>
+ </section>
+
  <div class="cmd-grid">
   <div class="cmd-left">
    <div class="section-title-bar">
@@ -70,9 +81,6 @@
   <div class="cmd-right">
    <div class="section-kicker">7-DAY TRAIN SCHEDULE</div>
    <div id="train"></div>
-
-   <div class="section-kicker">UPCOMING EVENTS</div>
-   <div id="events"></div>
 
    <div id="frozenbox" class="frozen-panel" style="display:none">
     <div class="frozen-title">&#9888; FROZEN OUT NEXT WEEK (R4 / R5)</div>
@@ -153,9 +161,16 @@ function eventCard(e) {
  const delBtn = (currentRank >= 2 && e.id != null)
   ? '<div class="card-actions"><button type="button" class="link-danger" onclick="removeItem(\'events\',' + Number(e.id) + ')">Remove</button></div>'
   : '';
- return '<div class="card cmd-card">' +
-  '<div class="card-head"><b>' + esc(e.title) + '</b>' + fmtCountdown(e.starts_at) + '</div>' +
-  (e.details ? '<div class="card-body">' + esc(e.details) + '</div>' : '') +
+ const dateLabel = e.starts_at
+  ? new Date(e.starts_at).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+  : '';
+ return '<div class="event-hero-card">' +
+  '<div class="event-hero-top">' +
+   '<div class="event-hero-name">' + esc(e.title) + '</div>' +
+   fmtCountdown(e.starts_at) +
+  '</div>' +
+  (dateLabel ? '<div class="event-hero-when">&#128197; ' + esc(dateLabel) + '</div>' : '') +
+  (e.details ? '<div class="event-hero-details">' + esc(e.details) + '</div>' : '') +
   delBtn + '</div>';
 }
 
