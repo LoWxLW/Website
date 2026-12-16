@@ -13,20 +13,23 @@
 <nav id="nav"></nav>
 <main>
  <h2>Train lineup</h2>
- <input type="date" id="day" onchange="loadDay()">
+ <div class="train-date-bar">
+  <input type="date" id="day" onchange="loadDay()">
+ </div>
  <div id="view" class="card"></div>
 
  <div id="editor" style="display:none">
   <h3>Set the lineup for this date</h3>
   <div class="card">
-   <div class="form-row">
-    <div style="flex:1 1 200px">Train 1 conductor<br><select id="c1" class="members" style="width:100%"></select></div>
-    <div style="flex:1 1 200px">Train 2 conductor<br><select id="c2" class="members" style="width:100%"></select></div>
-   </div>
-   <div class="form-row" style="margin-top:8px">
-    <div style="flex:1 1 200px">
-     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-      <span>Slot 1 (optional)</span>
+   <div class="form-row" style="align-items:stretch;gap:14px">
+    <div class="train-editor-pair">
+     <div class="train-editor-head">
+      <strong>Conductor 1</strong>
+      <span class="train-time-pill">1700CET</span>
+     </div>
+     <select id="c1" class="members" style="width:100%"></select>
+     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px">
+      <span style="font-size:12.5px;color:#94a3b8">Below Conductor 1 (optional)</span>
       <span style="display:inline-flex;gap:10px;font-size:13px">
        <label style="cursor:pointer"><input type="checkbox" id="v1_vip" onchange="pickRole('v1','VIP')"> VIP</label>
        <label style="cursor:pointer"><input type="checkbox" id="v1_grd" onchange="pickRole('v1','Guardian')"> Guardian</label>
@@ -34,9 +37,15 @@
      </div>
      <select id="v1" class="members" style="width:100%"></select>
     </div>
-    <div style="flex:1 1 200px">
-     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-      <span>Slot 2 (optional)</span>
+
+    <div class="train-editor-pair">
+     <div class="train-editor-head">
+      <strong>Conductor 2</strong>
+      <span class="train-time-pill">2100CET</span>
+     </div>
+     <select id="c2" class="members" style="width:100%"></select>
+     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px">
+      <span style="font-size:12.5px;color:#94a3b8">Below Conductor 2 (optional)</span>
       <span style="display:inline-flex;gap:10px;font-size:13px">
        <label style="cursor:pointer"><input type="checkbox" id="v2_vip" onchange="pickRole('v2','VIP')"> VIP</label>
        <label style="cursor:pointer"><input type="checkbox" id="v2_grd" onchange="pickRole('v2','Guardian')"> Guardian</label>
@@ -45,7 +54,7 @@
      <select id="v2" class="members" style="width:100%"></select>
     </div>
    </div>
-   <button onclick="saveDay()" style="margin-top:8px">Save lineup</button>
+   <button onclick="saveDay()" style="margin-top:10px">Save lineup</button>
   </div>
  </div>
 </main>
@@ -88,25 +97,58 @@ function populateEditor(t) {
  });
 }
 
+function renderPairCard(num, timeLabel, conductor, slotRaw, fallbackRole) {
+ const slot = parseSlot(slotRaw, fallbackRole);
+ const hasCond = Boolean(conductor && String(conductor).trim());
+ const hasSlot = Boolean(slot && slot.name);
+ if (!hasCond && !hasSlot) return '';
+
+ const roleLower = hasSlot ? String(slot.role || '').toLowerCase() : '';
+ const badgeCls = roleLower.includes('guardian') ? 'role-badge guardian' : 'role-badge vip';
+ const subHtml = hasSlot
+  ? '<div class="train-sub-slot"><span class="' + badgeCls + '">' + esc(slot.role) + '</span><span class="train-sub-name">' + esc(slot.name) + '</span></div>'
+  : '<div class="train-sub-slot"><span class="train-sub-empty">No VIP / Guardian assigned</span></div>';
+
+ return (
+  '<div class="train-group-card">' +
+   '<div class="train-group-head">' +
+    '<span class="train-group-label">Conductor ' + num + '</span>' +
+    '<span class="train-time-pill">' + esc(timeLabel) + '</span>' +
+   '</div>' +
+   '<div class="train-conductor-name">' + (hasCond ? esc(conductor) : '<span class="train-sub-empty">Not assigned</span>') + '</div>' +
+   subHtml +
+  '</div>'
+ );
+}
+
 async function loadDay() {
  const d = document.getElementById('day').value;
  if (!d) return;
  const t = await call('read_train', { d });
  populateEditor(t);
  if (!t) {
-  document.getElementById('view').innerHTML = 'No lineup set for this date.';
+  document.getElementById('view').innerHTML = '<div class="train-empty">No lineup set for this date.</div>';
   return;
  }
- const tiles = [];
- if (t.conductor1) tiles.push('<div class="stat-tile"><span class="stat-label">Train 1 conductor:</span><span class="stat-value">' + esc(t.conductor1) + '</span></div>');
- if (t.conductor2) tiles.push('<div class="stat-tile"><span class="stat-label">Train 2 conductor:</span><span class="stat-value">' + esc(t.conductor2) + '</span></div>');
- const s1 = parseSlot(t.vip1, 'VIP 1');
- if (s1 && s1.name) tiles.push('<div class="stat-tile"><span class="stat-label">' + esc(s1.role) + ':</span><span class="stat-value">' + esc(s1.name) + '</span></div>');
- const s2 = parseSlot(t.vip2, 'VIP 2');
- if (s2 && s2.name) tiles.push('<div class="stat-tile"><span class="stat-label">' + esc(s2.role) + ':</span><span class="stat-value">' + esc(s2.name) + '</span></div>');
- document.getElementById('view').innerHTML = tiles.length
-  ? '<div class="stat-grid">' + tiles.join('') + '</div>'
-  : 'No lineup set for this date.';
+ const cards = [];
+ const c1 = renderPairCard(1, '1700CET', t.conductor1, t.vip1, 'VIP');
+ const c2 = renderPairCard(2, '2100CET', t.conductor2, t.vip2, 'VIP');
+ if (c1) cards.push(c1);
+ if (c2) cards.push(c2);
+
+ if (!cards.length) {
+  document.getElementById('view').innerHTML = '<div class="train-empty">No lineup set for this date.</div>';
+  return;
+ }
+
+ const dateObj = new Date(d + 'T00:00:00');
+ const niceDate = isNaN(dateObj) ? d : dateObj.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+ document.getElementById('view').innerHTML =
+  '<div class="train-view-head">' +
+   '<span class="train-view-title">' + esc(niceDate) + '</span>' +
+   '<span class="train-view-sub">Departure times in CET</span>' +
+  '</div>' +
+  '<div class="train-pair-grid">' + cards.join('') + '</div>';
 }
 
 async function saveDay() {
@@ -114,8 +156,8 @@ async function saveDay() {
  if (!d) { alert('Choose a date.'); return; }
  const c1 = document.getElementById('c1').value.trim();
  const c2 = document.getElementById('c2').value.trim();
- const v1 = formatSlot('v1', 'VIP 1');
- const v2 = formatSlot('v2', 'VIP 2');
+ const v1 = formatSlot('v1', 'VIP');
+ const v2 = formatSlot('v2', 'VIP');
  if (!c1 && !c2 && !v1 && !v2) { alert('Choose at least one player for the lineup.'); return; }
  await call('set_train', { d, c1, c2, v1, v2 });
  alert('Lineup saved.');
