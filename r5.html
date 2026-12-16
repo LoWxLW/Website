@@ -61,6 +61,19 @@
  <h2>R5 Owner Tools</h2>
 
  <div class="card">
+  <h3>Change a member's rank</h3>
+  <div class="form-row">
+   <select id="rankuser" class="members" onchange="syncRankDropdown()"></select>
+   <select id="rankval">
+    <option value="1">Member (Rank 1)</option>
+    <option value="2">R4 Leader (Rank 2)</option>
+    <option value="3">R5 Owner (Rank 3)</option>
+   </select>
+   <button onclick="changeRank()">Update rank</button>
+  </div>
+ </div>
+
+ <div class="card">
   <h3>Manage admins (R4 / R5)</h3>
   <div class="form-row">
    <input id="adminUserInput" placeholder="Username" list="adminUserSuggestions">
@@ -74,6 +87,17 @@
    <button onclick="loadAdmins()">Refresh list</button>
   </div>
   <div id="adminListBox" class="admin-list-wrap"><p><small>Loading admins...</small></p></div>
+ </div>
+
+ <div class="card">
+  <h3>Google Sheet links (R4 / R5 only)</h3>
+  <div class="form-row">
+   <input id="sheetTitleInput" placeholder="Label (e.g. Desert Storm Group A & B)">
+   <input id="sheetUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/...">
+   <button type="button" onclick="saveSheetLink()">Add link</button>
+   <button type="button" onclick="loadSheetLinksAdmin()">Refresh</button>
+  </div>
+  <div id="sheetLinksAdminBox" class="admin-list-wrap"><p><small>Loading links...</small></p></div>
  </div>
 
  <div class="card">
@@ -114,19 +138,21 @@ function parseRpcJson(res) {
 }
 
 function syncRankDropdown() {
- const who = document.getElementById('rankuser').value;
+ const who = document.getElementById('rankuser');
  const rankSel = document.getElementById('rankval');
- if (who && memberRanks.has(who)) {
-  rankSel.value = String(memberRanks.get(who));
+ if (!who || !rankSel) return;
+ if (who.value && memberRanks.has(who.value)) {
+  rankSel.value = String(memberRanks.get(who.value));
  } else {
   rankSel.value = '1';
  }
 }
 
 async function loadMembersWithRanks() {
+ const sel = document.getElementById('rankuser');
+ if (!sel) return;
  const list = await call('read_members');
  memberRanks.clear();
- const sel = document.getElementById('rankuser');
  const current = sel.value;
  sel.innerHTML = '<option value="">Choose a name</option>' + (list || []).map(m => {
   const r = Number(m.rank ?? m.member_rank ?? m.tier ?? 1);
@@ -193,13 +219,79 @@ async function loadAdmins() {
  }
 }
 
+async function loadSheetLinksAdmin() {
+ const box = document.getElementById('sheetLinksAdminBox');
+ if (!box) return;
+
+ try {
+  const raw = await call('list_sheet_links');
+  const parsed = parseRpcJson(raw);
+  const rows = Array.isArray(parsed) ? parsed : [];
+
+  if (!rows.length) {
+   box.innerHTML = '<p><small>No Google Sheet links added yet.</small></p>';
+   return;
+  }
+
+  box.innerHTML =
+   '<table class="admin-table">' +
+    '<thead><tr><th>Label</th><th>Link</th><th>Action</th></tr></thead>' +
+    '<tbody>' +
+     rows.map(r =>
+      '<tr>' +
+       '<td><strong>' + esc(r.title) + '</strong></td>' +
+       '<td><a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">Open Sheet ↗</a></td>' +
+       '<td><button type="button" class="btn-danger btn-sm js-del-sheet" data-id="' + esc(r.id) + '">Delete</button></td>' +
+      '</tr>'
+     ).join('') +
+    '</tbody>' +
+   '</table>';
+ } catch (err) {
+  box.innerHTML = '<p><small>Could not load links: ' + esc(err.message || String(err)) + '</small></p>';
+ }
+}
+
 document.addEventListener('click', async (e) => {
- const btn = e.target.closest('.js-remove-admin');
- if (!btn) return;
- const username = btn.getAttribute('data-username');
- if (!username) return;
- await quickRemoveAdmin(username);
+ const adminBtn = e.target.closest('.js-remove-admin');
+ if (adminBtn) {
+  const username = adminBtn.getAttribute('data-username');
+  if (username) await quickRemoveAdmin(username);
+  return;
+ }
+
+ const sheetBtn = e.target.closest('.js-del-sheet');
+ if (sheetBtn) {
+  const id = Number(sheetBtn.getAttribute('data-id'));
+  if (!id || !confirm('Remove this Google Sheet link?')) return;
+  try {
+   await call('delete_sheet_link', { link_id: id });
+   await loadSheetLinksAdmin();
+  } catch (err) {
+   alert('Error removing link: ' + (err.message || String(err)));
+  }
+ }
 });
+
+async function saveSheetLink() {
+ const titleEl = document.getElementById('sheetTitleInput');
+ const urlEl = document.getElementById('sheetUrlInput');
+ const title = (titleEl.value || '').trim();
+ const url = (urlEl.value || '').trim();
+
+ if (!title || !url) {
+  alert('Enter both a label and the Google Sheet URL.');
+  return;
+ }
+
+ try {
+  await call('save_sheet_link', { link_title: title, link_url: url });
+  titleEl.value = '';
+  urlEl.value = '';
+  await loadSheetLinksAdmin();
+ } catch (err) {
+  alert('Error saving link: ' + (err.message || String(err)));
+ }
+}
 
 async function addAdmin() {
  const input = document.getElementById('adminUserInput');
@@ -295,7 +387,7 @@ async function del() {
   const rank = await requireLogin(3);
   if (!rank) return;
   await buildNav(rank);
-  await Promise.all([loadMembersWithRanks(), loadAdmins()]);
+  await Promise.all([loadMembersWithRanks(), loadAdmins(), loadSheetLinksAdmin()]);
  } catch (err) {
   console.error('R5 init error:', err);
   document.body.classList.remove('locked');
