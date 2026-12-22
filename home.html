@@ -77,11 +77,6 @@
    <div class="section-kicker">7-DAY TRAIN SCHEDULE</div>
    <div id="train"></div>
 
-   <section class="podium-section">
-    <div class="section-kicker">TOP 3 POWER</div>
-    <div id="podium" class="podium-grid"></div>
-   </section>
-
    <div id="frozenbox" class="frozen-panel" style="display:none">
     <div class="frozen-title">&#9888; FROZEN OUT NEXT WEEK (R4 / R5)</div>
     <div id="frozen"></div>
@@ -99,27 +94,6 @@ function squadIcon(type) {
  if (t.includes('missile')) return '&#128640; Missile squad';
  if (t.includes('tank')) return '&#128737; Tank squad';
  return esc(type || 'Squad');
-}
-
-function renderPodium(list) {
- const sorted = [...(list || [])]
-  .filter(r => r && r.member_name && r.thp != null)
-  .sort((a, b) => Number(b.thp) - Number(a.thp))
-  .slice(0, 3);
- const box = document.getElementById('podium');
- if (!sorted.length) {
-  box.innerHTML = '<div class="card cmd-card">No power rankings submitted yet.</div>';
-  return;
- }
- box.innerHTML = sorted.map((item, idx) => {
-  const pos = idx + 1;
-  const cls = pos === 1 ? 'podium-card podium-first' : 'podium-card';
-  return '<div class="' + cls + '">' +
-   '<div class="podium-top"><span class="podium-rank">#' + pos + '</span><span class="podium-name">' + esc(item.member_name) + '</span></div>' +
-   '<div class="podium-thp">' + esc(item.thp) + ' THP</div>' +
-   '<div class="podium-squad">' + squadIcon(item.t1_type) + '</div>' +
-  '</div>';
- }).join('');
 }
 
 function fmtShortDate(iso) {
@@ -293,17 +267,14 @@ async function loadDashboard() {
  const week = getNext7Days();
  const todayIso = today();
 
- const [home, powerList, membersList, ...weekTrains] = await Promise.all([
+ const [home, membersList, ...weekTrains] = await Promise.all([
   call('read_home'),
-  call('read_power'),
   call('read_members'),
   ...week.map(w => call('read_train', { d: w.iso }))
  ]);
 
- const count = Array.isArray(membersList) ? membersList.length : (Array.isArray(powerList) ? powerList.length : 0);
+ const count = Array.isArray(membersList) ? membersList.length : 0;
  document.getElementById('trackedBadge').textContent = count + ' Members Tracked';
-
- renderPodium(powerList);
 
  allAnn = sortAnnouncements(home.announcements || []);
  document.getElementById('ann').innerHTML = allAnn.slice(0, 3).map(annCard).join('') || '<div class="card cmd-card">No announcements.</div>';
