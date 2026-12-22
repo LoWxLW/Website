@@ -419,3 +419,11 @@ body.locked main, body.locked nav { visibility: hidden; }
   font-size: 15.5px;
  }
 }
+
+
+/* === Announcement Line Breaks & Dividers === */
+.ann-break {
+ border: none;
+ border-top: 1px solid rgba(240, 180, 41, 0.35);
+ margin: 12px 0;
+}
