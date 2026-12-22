@@ -190,7 +190,14 @@ async function saveSheetLink() {
 async function postAnn() {
  const t = document.getElementById('atitle').value.trim(), b = document.getElementById('abody').value.trim();
  if (!t || !b) { alert('Add a title and some text.'); return; }
- await call('post_announcement', { t, b, ends: document.getElementById('aend').value || null });
+ let author = '';
+ try {
+  const { data } = await sb.auth.getUser();
+  if (data && data.user && data.user.email) {
+   author = data.user.email.split('@')[0];
+  }
+ } catch (e) {}
+ await call('post_announcement', { t, b, ends: document.getElementById('aend').value || null, author });
  document.getElementById('atitle').value = '';
  document.getElementById('abody').value = '';
  alert('Announcement posted.');

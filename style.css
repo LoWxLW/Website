@@ -427,3 +427,12 @@ body.locked main, body.locked nav { visibility: hidden; }
  border-top: 1px solid rgba(240, 180, 41, 0.35);
  margin: 12px 0;
 }
+
+.ann-author {
+ text-align: right;
+ margin-top: 10px;
+ font-size: 12.5px;
+ font-weight: 600;
+ font-style: italic;
+ color: #f0b429;
+}

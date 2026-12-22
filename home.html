@@ -154,12 +154,16 @@ function formatAnnBody(text) {
 
 function annCard(a) {
  const meta = fmtShortDate(a.created_at) + (a.end_date ? ' &middot; ends ' + fmtShortDate(a.end_date) : '');
+ const authorLine = a.posted_by
+  ? '<div class="ann-author">&mdash; ' + esc(a.posted_by) + '</div>'
+  : '';
  const delBtn = (currentRank >= 2 && a.id != null)
   ? '<div class="card-actions"><button type="button" class="link-danger" onclick="removeItem(\'announcements\',' + Number(a.id) + ')">Remove</button></div>'
   : '';
  return '<div class="card cmd-card">' +
   '<div class="card-head"><b>' + esc(a.title) + '</b><span class="card-date">' + meta + '</span></div>' +
   '<div class="card-body">' + formatAnnBody(a.body) + '</div>' +
+  authorLine +
   delBtn + '</div>';
 }
 
