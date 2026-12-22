@@ -76,6 +76,9 @@
   <div class="form-row">
    <span>End date (optional)</span>
    <input type="date" id="aend">
+   <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-left:4px">
+    <input type="checkbox" id="apin"> Pin to top
+   </label>
    <button onclick="postAnn()">Post announcement</button>
   </div>
  </div>
@@ -197,9 +200,15 @@ async function postAnn() {
    author = data.user.email.split('@')[0];
   }
  } catch (e) {}
- await call('post_announcement', { t, b, ends: document.getElementById('aend').value || null, author });
+ const pinned = Boolean(document.getElementById('apin') && document.getElementById('apin').checked);
+ try {
+  await call('post_announcement', { t, b, ends: document.getElementById('aend').value || null, author, pinned });
+ } catch (e) {
+  await call('post_announcement', { t, b, ends: document.getElementById('aend').value || null, author });
+ }
  document.getElementById('atitle').value = '';
  document.getElementById('abody').value = '';
+ if (document.getElementById('apin')) document.getElementById('apin').checked = false;
  alert('Announcement posted.');
 }
 async function postEvent() {
