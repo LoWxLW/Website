@@ -153,12 +153,17 @@ async function togglePin(id, nextPinned) {
 
 function annCard(a) {
  const pinned = isAnnPinned(a);
+ const aid = a.id != null ? String(a.id) : simpleAnnHash((a.title || '') + '|' + (a.created_at || ''));
+ window.__announcementsById = window.__announcementsById || {};
+ window.__announcementsById[aid] = a;
  const meta = fmtShortDate(a.created_at) + (a.end_date ? ' &middot; ends ' + fmtShortDate(a.end_date) : '');
  const badge = pinned ? '<span class="pin-badge">Pinned</span>' : '';
  const authorLine = a.posted_by
   ? '<div class="ann-author">&mdash; ' + esc(a.posted_by) + '</div>'
   : '';
- const actions = [];
+ const actions = [
+  '<button type="button" class="link-btn" id="ann-tr-btn-' + esc(aid) + '" data-state="original" onclick="toggleAnnTranslation(\'' + esc(aid) + '\')">Translate</button>'
+ ];
  if (currentRank >= 2 && a.id != null) {
   actions.push('<button type="button" class="link-pin" onclick="togglePin(' + Number(a.id) + ',' + (!pinned) + ')">' + (pinned ? 'Unpin' : 'Pin') + '</button>');
   actions.push('<button type="button" class="link-danger" onclick="removeItem(\'announcements\',' + Number(a.id) + ')">Remove</button>');
@@ -174,7 +179,7 @@ function annCard(a) {
  return '<div class="card cmd-card' + (pinned ? ' cmd-card-pinned' : '') + '">' +
   pinIcon +
   '<div class="card-head"><b>' + badge + esc(a.title) + '</b><span class="card-date">' + meta + '</span></div>' +
-  '<div class="card-body">' + formatAnnBody(a.body) + '</div>' +
+  '<div class="card-body" id="ann-body-' + esc(aid) + '">' + formatAnnBody(a.body) + '</div>' +
   authorLine +
   delBtn + '</div>';
 }
@@ -331,6 +336,78 @@ async function loadDashboard() {
  await buildNav(rank);
  await loadDashboard();
 })();
+
+const annTranslationCache = new Map();
+function simpleAnnHash(str) {
+ let h = 2166136261;
+ for (let i = 0; i < str.length; i++) {
+  h ^= str.charCodeAt(i);
+  h = Math.imul(h, 16777619);
+ }
+ return (h >>> 0).toString(36);
+}
+function getSiteLang() {
+ try { return localStorage.getItem('lowx_lang') || document.documentElement.lang || 'en'; }
+ catch (e) { return 'en'; }
+}
+async function requestAnnouncementTranslation(ann, targetLang) {
+ const sourceText = (ann.title || '') + '\n\n' + (ann.body || '');
+ const cacheKey = 'lowx_tr_' + targetLang + '_' + (ann.id != null ? ann.id : 'x') + '_' + simpleAnnHash(sourceText);
+ if (annTranslationCache.has(cacheKey)) return annTranslationCache.get(cacheKey);
+ try {
+  const saved = localStorage.getItem(cacheKey);
+  if (saved) {
+   const parsed = JSON.parse(saved);
+   annTranslationCache.set(cacheKey, parsed);
+   return parsed;
+  }
+ } catch (e) {}
+ const res = await fetch(SUPABASE_URL + '/functions/v1/translate', {
+  method: 'POST',
+  headers: {
+   'Content-Type': 'application/json',
+   'apikey': SUPABASE_KEY,
+   'Authorization': 'Bearer ' + SUPABASE_KEY
+  },
+  body: JSON.stringify({ targetLang, title: ann.title || '', body: ann.body || '' })
+ });
+ if (!res.ok) throw new Error('Translation request failed');
+ const data = await res.json();
+ const result = { title: data.title || ann.title || '', body: data.body || ann.body || '' };
+ annTranslationCache.set(cacheKey, result);
+ try { localStorage.setItem(cacheKey, JSON.stringify(result)); } catch (e) {}
+ return result;
+}
+async function toggleAnnTranslation(id) {
+ const lang = getSiteLang();
+ const ann = (window.__announcementsById || {})[id];
+ const titleEl = document.getElementById('ann-title-' + id);
+ const bodyEl = document.getElementById('ann-body-' + id);
+ const btnEl = document.getElementById('ann-tr-btn-' + id);
+ if (!ann || !titleEl || !bodyEl || !btnEl) return;
+ if (btnEl.dataset.state === 'translated' || lang === 'en') {
+  titleEl.textContent = ann.title || '';
+  bodyEl.innerHTML = formatAnnBody(ann.body || '');
+  btnEl.dataset.state = 'original';
+  btnEl.textContent = 'Translate';
+  return;
+ }
+ const prevLabel = btnEl.textContent;
+ btnEl.disabled = true;
+ btnEl.textContent = 'Translating...';
+ try {
+  const tr = await requestAnnouncementTranslation(ann, lang);
+  titleEl.textContent = tr.title;
+  bodyEl.innerHTML = formatAnnBody(tr.body);
+  btnEl.dataset.state = 'translated';
+  btnEl.textContent = 'Show original';
+ } catch (err) {
+  btnEl.textContent = prevLabel;
+  alert('Could not translate this announcement right now.');
+ } finally {
+  btnEl.disabled = false;
+ }
+}
 </script>
 </body>
 </html>
