@@ -115,6 +115,6 @@ async function fillMemberSelects() {
 // Languages: loads i18n.js, which adds the language dropdown and the translations.
 (function () {
   const s = document.createElement('script');
-  s.src = 'i18n.js?v=2';
+  s.src = 'i18n.js';
   document.head.appendChild(s);
 })();
