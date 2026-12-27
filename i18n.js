@@ -396,7 +396,7 @@
       "Entered SVS scores": "录入了SVS积分",
       "Removed SVS scores": "移除了SVS积分",
       "Changed the member password": "修改了成员密码",
-      "Changed own password": "修改了自己的密码"
+      "Changed own password": "修改了自己的密码",
     "Pinned": "已置顶",
     "Pinned announcement": "置顶公告",
     "Pin": "置顶",
