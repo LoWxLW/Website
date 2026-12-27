@@ -446,7 +446,7 @@
   ];
 
   const dict = new Map();
-  WORDS.forEach(w => dict.set(w[0], w.slice(1)));
+  WORDS.forEach(w => { if (Array.isArray(w) && w.length) dict.set(w[0], w.slice(1)); });
 
   let lang = 'en';
   try { lang = localStorage.getItem('lowx_lang') || 'en'; } catch (e) {}
