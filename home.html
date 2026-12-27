@@ -178,7 +178,7 @@ function annCard(a) {
   : '';
  return '<div class="card cmd-card' + (pinned ? ' cmd-card-pinned' : '') + '">' +
   pinIcon +
-  '<div class="card-head"><b>' + badge + esc(a.title) + '</b><span class="card-date">' + meta + '</span></div>' +
+  '<div class="card-head">'<b>' + badge + '<span id="ann-title-' + esc(aid) + '">' + esc(a.title) + '</span></b>'<span class="card-date">' + meta + '</span></div>' +
   '<div class="card-body" id="ann-body-' + esc(aid) + '">' + formatAnnBody(a.body) + '</div>' +
   authorLine +
   delBtn + '</div>';
